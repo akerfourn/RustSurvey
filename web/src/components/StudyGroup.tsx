@@ -17,6 +17,7 @@ export interface StudyGroupProps {
   onClear: (fields: readonly string[]) => void;
   onLanguage: (language: string) => void;
   mediaBaseUrl: string | null;
+  showDiagnostics: boolean;
 }
 
 export function StudyGroup(props: StudyGroupProps) {
@@ -62,12 +63,13 @@ export function StudyGroup(props: StudyGroupProps) {
         onAnswer={props.onAnswer}
         onClear={props.onClear}
         mediaBaseUrl={props.mediaBaseUrl}
+        showDiagnostics={props.showDiagnostics}
       />
     );
   });
   return (
     <div>
-      <h3>{groupTitle || `Groupe ${group.id}`}</h3>
+      <h3>{groupTitle || "Questions"}</h3>
       <p className="muted">{groupDescription}</p>
       {content}
     </div>

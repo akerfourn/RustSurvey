@@ -27,7 +27,7 @@ test("test_public_links_should_expose_the_page_path_to_http", () => {
   const study = new URL(publicStudyPath(id, 2), origin);
   assert.equal(study.pathname, `/studies/${id}/revisions/2`);
   assert.deepEqual(pageFromPath(study.pathname, study.hash), { kind: "study", id, revision: 2 });
-  assert.deepEqual(pageFromPath(editStudyPath(id), ""), { kind: "admin", id, editing: true });
+  assert.deepEqual(pageFromPath(editStudyPath(id), ""), { kind: "admin", id, screen: "editor" });
 });
 
 test("test_private_links_should_keep_credentials_in_fragments_across_invitation_and_resume", () => {
@@ -53,7 +53,7 @@ test("test_private_links_should_keep_credentials_in_fragments_across_invitation_
 
 test("test_legacy_links_should_open_the_same_page_with_the_query_and_secrets_preserved", () => {
   for (const [oldFragment, destination] of [
-    ["#/import", "/import"],
+    ["#/import", "/admin/import"],
     ["#/admin/new", "/admin/new"],
     [`#/admin/edit/${id}`, editStudyPath(id)],
     [`#/studies/${id}/revisions/2`, publicStudyPath(id, 2)],
@@ -74,6 +74,16 @@ test("test_legacy_links_should_open_the_same_page_with_the_query_and_secrets_pre
     legacyPageUrl(new URL(`/index.html#/responses/${id}/${resumeToken}`, origin)),
     new URL(resumePath(id, resumeToken), origin).href,
   );
+});
+
+test("test_inspection_path_should_resolve_to_the_admin_screen_and_redirect_the_old_public_path", () => {
+  assert.deepEqual(pageFromPath("/admin/import", ""), {
+    kind: "admin",
+    screen: "import",
+    id: null,
+  });
+  const old = new URL("/import?source=bookmark", origin);
+  assert.equal(legacyPageUrl(old), `${origin}/admin/import?source=bookmark`);
 });
 
 test("test_route_reader_should_refuse_unknown_or_malformed_page_links", () => {

@@ -8,10 +8,10 @@ gérées. Zéro blocage détecté ne certifie pas l’équivalence d’un formul
 
 ## Essayer le parcours
 
-Démarrer le backend et Vite avec les commandes du [README](../README.md), puis
-ouvrir **Essayer un LSS** (`/import`). Le bouton **Essayer l’exemple**
-télécharge un LSS synthétique et utilise le même endpoint d’analyse que l’upload
-d’un fichier local.
+Démarrer le backend et Vite avec les commandes du [README](../README.md), se
+connecter à `/admin` et ouvrir **Essayer un LSS** (`/admin/import`). Le bouton
+**Essayer l’exemple** télécharge un LSS synthétique et utilise le même endpoint
+d’analyse que l’upload d’un fichier local.
 
 1. Renseigner un nom de projet, choisir Rust et indiquer la taille de l’équipe.
 2. Passer au groupe suivant, choisir une expérience et un objectif.
@@ -39,12 +39,12 @@ Voir [la résolution des options](source-settings.md).
 
 L’[éditeur natif](authoring.md) utilise aussi ce viewer pour ses aperçus et ses
 liens publics. La définition est alors chargée depuis SQL ; les réponses restent
-locales dans les deux parcours. Le compte administrateur n’intervient que pour
-créer et modifier les définitions. L’import depuis l’administration conserve la
-source et une définition v4 en SQL. Ses conditions de groupes et questions sont
-éditables ; l’aperçu reçoit aussi le rapport d’import pour garder les
-diagnostics, notamment les sections non prises en charge. L’inspection des
-valeurs et de la visibilité est réservée à l’aperçu d’administration.
+locales dans les deux parcours. L’inspection LSS et l’édition exigent une
+session administrateur. L’import depuis l’administration conserve la source et
+une définition v4 en SQL. Ses conditions de groupes et questions sont éditables
+; l’aperçu reçoit aussi le rapport d’import pour garder les diagnostics,
+notamment les sections non prises en charge. L’inspection des valeurs et de la
+visibilité est réservée à l’aperçu d’administration.
 
 Le catalogue public ne montre que les publications. Au premier chargement, le
 viewer choisit la dernière révision publiée et inscrit son numéro dans l’URL,
@@ -223,9 +223,10 @@ jetons ; les textes calculés sont bornés à 65 536 unités UTF-16.
 
 ## Frontière HTTP
 
-`POST /api/surveys/inspect` reçoit directement les octets XML dans le corps,
-avec `Content-Type: application/xml`, `text/xml` ou `application/octet-stream`.
-Pas de multipart : le fichier est le corps de la requête.
+`POST /api/surveys/inspect` exige une session administrateur et un jeton CSRF.
+Il reçoit directement les octets XML dans le corps, avec
+`Content-Type: application/xml`, `text/xml` ou `application/octet-stream`. Pas
+de multipart : le fichier est le corps de la requête.
 
 La réponse JSON contient `metadata`, `study` et `report`. Les identifiants
 source sont des chaînes pour conserver les entiers 64 bits dans JavaScript.
@@ -249,8 +250,8 @@ déportées dans `spawn_blocking`. Aucun fichier, questionnaire ou état de sais
 n’est conservé après la requête. Les réponses d’analyse utilisent `no-store`.
 Les limites XML existantes restent applicables.
 
-`GET /api/surveys/example.lss` et `GET /api/surveys/controls.lss` servent les
-fixtures synthétiques versionnées.
+Après connexion, `GET /api/surveys/example.lss` et
+`GET /api/surveys/controls.lss` servent les fixtures synthétiques versionnées.
 
 ## Vérifications et suite
 

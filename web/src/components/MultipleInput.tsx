@@ -1,11 +1,12 @@
 import type { TargetedEvent } from "preact";
 import { attribute, displayColumns, localizedAttribute } from "../survey/attributes.ts";
 import { fieldName } from "../survey/cells.ts";
-import { localized, pipeText, plainText } from "../survey/text.ts";
+import { plainText } from "../survey/text.ts";
+import { inputLabel } from "./input-labels.ts";
 import type { QuestionInputProps } from "./QuestionInput.tsx";
 import { TextControl } from "./TextControl.tsx";
 
-function SliderInput(props: QuestionInputProps & { field: string; label: string }) {
+function SliderInput(props: QuestionInputProps & { field: string }) {
   const { field, label, answers, onAnswer, question } = props;
   const min = attribute(question.source, "slider_min") || "0";
   const max = attribute(question.source, "slider_max") || "100";
@@ -53,7 +54,7 @@ function SliderInput(props: QuestionInputProps & { field: string; label: string 
 }
 
 export function MultipleInput(props: QuestionInputProps) {
-  const { question, answers, onAnswer, language, baseLanguage, activeFields, fields } = props;
+  const { question, answers, onAnswer, language, baseLanguage, activeFields } = props;
   function handleCheckbox(event: TargetedEvent<HTMLInputElement>): void {
     const input = event.currentTarget;
     let value = "";
@@ -62,13 +63,9 @@ export function MultipleInput(props: QuestionInputProps) {
   }
   const inputs = question.subquestions
     .filter((row) => row.scale === 0)
-    .map((row) => {
+    .map((row, index) => {
       const field = fieldName(question.source, row);
-      const label = pipeText(
-        plainText(localized(row.labels, language, baseLanguage)?.text) || row.code,
-        answers,
-        fields,
-      ).text;
+      const label = inputLabel(row.labels, `Élément ${index + 1}`, props);
       let content = (
         <TextControl {...props} field={field} label={label} disabled={!activeFields.has(field)} />
       );

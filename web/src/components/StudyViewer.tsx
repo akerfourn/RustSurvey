@@ -6,6 +6,7 @@ import { useStudySession, type StudyViewerProps } from "./useStudySession.ts";
 
 export function StudyViewer(props: StudyViewerProps) {
   const { study, persistence, debug = false } = props;
+  const showDiagnostics = debug || props.inspection !== undefined;
   const {
     runtime,
     mediaBaseUrl,
@@ -44,6 +45,12 @@ export function StudyViewer(props: StudyViewerProps) {
   let issueContent = null;
   if (issues.length > 0)
     issueContent = (
+      <p className="notice warning">
+        Certaines fonctions sont indisponibles. La validation finale est désactivée.
+      </p>
+    );
+  if (issues.length > 0 && showDiagnostics)
+    issueContent = (
       <details className="notice warning">
         <summary>{issues.length} limite(s) du moteur d’aperçu</summary>
         <ul>{issueItems}</ul>
@@ -51,7 +58,7 @@ export function StudyViewer(props: StudyViewerProps) {
       </details>
     );
   let noticeContent = null;
-  if (notices.length > 0)
+  if (notices.length > 0 && showDiagnostics)
     noticeContent = (
       <details className="notice">
         <summary>{notices.length} différence(s) de présentation</summary>
@@ -119,6 +126,7 @@ export function StudyViewer(props: StudyViewerProps) {
         validation={currentValidation}
         attempted={attempted}
         readOnly={readOnly}
+        showDiagnostics={showDiagnostics}
         onAnswer={handleAnswer}
         onClear={handleClear}
         onLanguage={handleLanguageCode}

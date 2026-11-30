@@ -4,13 +4,13 @@ import { localized, pipeText, plainText } from "../survey/text.ts";
 import { QuestionInput, type QuestionInputProps } from "./QuestionInput.tsx";
 import { QuestionImages } from "./QuestionImages.tsx";
 
-interface QuestionCardProps extends QuestionInputProps {
-  fields: ReadonlyMap<string, string>;
+interface QuestionCardProps extends Omit<QuestionInputProps, "label"> {
   errors: string[];
   warnings: string[];
   readOnly: boolean;
   onClear: (fields: readonly string[]) => void;
   mediaBaseUrl: string | null;
+  showDiagnostics: boolean;
 }
 
 function requirement(question: RuntimeQuestion): string {
@@ -25,14 +25,26 @@ export function QuestionCard(props: QuestionCardProps) {
   const { question, language, baseLanguage, answers, fields, errors, warnings, readOnly, onClear } =
     props;
   const label = localized(question.source.labels, language, baseLanguage);
-  const title = pipeText(plainText(label?.text) || question.source.code, answers, fields);
+  const title = pipeText(plainText(label?.text), answers, fields);
   const help = pipeText(plainText(label?.help), answers, fields);
+  const questionLabel = title.text || "Question";
+  let meta = requirement(question);
+  if (props.showDiagnostics) meta = `${question.source.code} · ${meta}`;
   const issues = [...question.issues, ...title.issues, ...help.issues];
-  const issueContent = issues.map((issue, index) => (
-    <p className="warning" key={`${index}-${issue}`}>
-      {issue}
-    </p>
-  ));
+  let issueContent = null;
+  if (issues.length > 0) {
+    issueContent = [
+      <p className="warning" key="unavailable">
+        Une partie de cette question est indisponible.
+      </p>,
+    ];
+    if (props.showDiagnostics)
+      issueContent = issues.map((issue, index) => (
+        <p className="warning" key={`${index}-${issue}`}>
+          {issue}
+        </p>
+      ));
+  }
   const errorContent = errors.map((error) => (
     <p className="error" key={error}>
       {error}
@@ -56,7 +68,7 @@ export function QuestionCard(props: QuestionCardProps) {
   if (question.source.sourceType === "X") {
     return (
       <section className="question information">
-        <p className="question-meta">{question.source.code} · Information</p>
+        <p className="question-meta">{meta}</p>
         <p className="question-title">{title.text}</p>
         <QuestionImages
           question={question.source}
@@ -70,7 +82,8 @@ export function QuestionCard(props: QuestionCardProps) {
   }
   let clearContent = null;
   let inputContent = null;
-  if (question.issues.length === 0) inputContent = <QuestionInput {...props} />;
+  if (question.issues.length === 0)
+    inputContent = <QuestionInput {...props} label={questionLabel} />;
   if (question.issues.length === 0 && !readOnly && question.source.sourceType !== "*")
     clearContent = (
       <button type="button" className="text-button" onClick={handleClear}>
@@ -86,10 +99,8 @@ export function QuestionCard(props: QuestionCardProps) {
       aria-describedby={`help-${question.source.id}`}
     >
       <legend>
-        <span className="question-meta">
-          {question.source.code} · {requirement(question)}
-        </span>
-        <span className="question-title">{title.text}</span>
+        <span className="question-meta">{meta}</span>
+        <span className="question-title">{questionLabel}</span>
       </legend>
       {helpContent}
       <QuestionImages question={question.source} baseUrl={props.mediaBaseUrl} language={language} />

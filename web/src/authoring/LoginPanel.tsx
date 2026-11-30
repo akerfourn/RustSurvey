@@ -36,8 +36,8 @@ export function LoginPanel({ configured, onLogin }: LoginPanelProps) {
   if (!configured)
     notice = (
       <p className="notice">
-        Le compte initial doit être configuré au démarrage du serveur. Les instructions sont dans le
-        README du projet.
+        Créez le premier compte depuis le serveur avec la commande rustsurvey-server admin create.
+        Les instructions sont dans le guide du paquet.
       </p>
     );
   let errorContent = null;

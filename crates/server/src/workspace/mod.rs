@@ -92,6 +92,10 @@ impl WorkspaceState {
 }
 
 pub fn routes(state: WorkspaceState) -> Router {
+    let inspection = crate::inspection::routes().route_layer(axum::middleware::from_fn_with_state(
+        state.clone(),
+        authorize_inspection,
+    ));
     let authentication = Router::new()
         .route("/api/admin/session", get(auth::session))
         .route("/api/admin/login", post(auth::login))
@@ -117,6 +121,7 @@ pub fn routes(state: WorkspaceState) -> Router {
         )
         .route_layer(axum::middleware::from_fn_with_state(state.clone(), protect));
     Router::new()
+        .merge(inspection)
         .merge(collection::routes(state.clone()))
         .merge(response_imports::routes(state.clone()))
         .merge(source_contexts::routes(state.clone()))
@@ -182,6 +187,23 @@ pub async fn bootstrap_admin(
     policy: PasswordPolicy,
 ) -> Result<bool, AppError> {
     auth::bootstrap(state, username, password, policy).await
+}
+
+async fn authorize_inspection(
+    axum::extract::State(state): axum::extract::State<WorkspaceState>,
+    request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    let authorization = if request.method() == axum::http::Method::POST {
+        auth::authorize_write(&state, request.headers()).await
+    } else {
+        auth::authorize_read(&state, request.headers()).await
+    };
+    match authorization {
+        Ok(()) => next.run(request).await,
+        Err(error) => error.into_response(),
+    }
 }
 
 async fn protect(

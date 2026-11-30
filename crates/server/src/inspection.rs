@@ -110,7 +110,7 @@ impl IntoResponse for ApiError {
     }
 }
 
-pub fn routes() -> Router {
+pub fn routes<S: Clone + Send + Sync + 'static>() -> Router<S> {
     Router::new()
         .route("/api/surveys/inspect", post(inspect))
         .route("/api/surveys/example.lss", get(example))

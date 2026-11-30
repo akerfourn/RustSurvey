@@ -1,4 +1,6 @@
-use std::{env, error::Error, future::Future, io, net::SocketAddr, time::Duration};
+mod admin_cli;
+
+use std::{env, error::Error, future::Future, io, net::SocketAddr, path::Path, time::Duration};
 
 use axum::{Router, extract::State, http::StatusCode, routing::get};
 use rustsurvey_migration::{Migrator, MigratorTrait};
@@ -9,8 +11,20 @@ use sea_orm::{Database, DatabaseConnection};
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<(), Box<dyn Error>> {
+    match admin_cli::parse()? {
+        admin_cli::Command::Serve => serve(Settings::load(".env")?).await,
+        admin_cli::Command::Create { username } => {
+            admin_cli::create(&Settings::load(".env")?, username).await
+        }
+        admin_cli::Command::Help => {
+            println!("{}", admin_cli::USAGE);
+            Ok(())
+        }
+    }
+}
+
+async fn serve(settings: Settings) -> Result<(), Box<dyn Error>> {
     tracing_subscriber::fmt().init();
-    let settings = Settings::load(".env")?;
     let web = rustsurvey_server::web::configured_assets(&settings).await?;
     let storage = StorageConfiguration::read(&settings)?;
     let password_policy = PasswordPolicy::from_development_flag(
@@ -21,10 +35,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .parse()
         .map_err(|_| io::Error::other("BIND_ADDRESS must be an IP address and port"))?;
     let automatic_port = cfg!(debug_assertions) && settings.get("BIND_ADDRESS")?.is_none();
-    let database = connect_database(&storage).await?;
-    Migrator::up(&database, None)
-        .await
-        .map_err(|_| io::Error::other("database migration failed; startup stopped"))?;
+    let database = open_database(storage.database_url(Path::new(".")).await?).await?;
     let secure_cookie = settings.boolean("ADMIN_COOKIE_SECURE", !cfg!(debug_assertions))?;
     let objects = storage.object_store(database.clone()).await?;
     let write_queue_capacity = settings
@@ -53,7 +64,6 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let mut router = Router::new()
         .route("/api/health", get(health))
         .with_state(database.clone())
-        .merge(rustsurvey_server::inspection::routes())
         .merge(rustsurvey_server::workspace::routes(workspace));
     if let Some(web) = web {
         router = router.merge(web.routes());
@@ -82,12 +92,15 @@ async fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-async fn connect_database(storage: &StorageConfiguration) -> io::Result<DatabaseConnection> {
-    let url = storage.database_url(std::path::Path::new(".")).await?;
+async fn open_database(url: String) -> io::Result<DatabaseConnection> {
     let options = rustsurvey_server::database::options(url);
-    Database::connect(options).await.map_err(|_| {
+    let database = Database::connect(options).await.map_err(|_| {
         io::Error::other("database connection failed; check DATABASE_URL and compiled drivers")
-    })
+    })?;
+    Migrator::up(&database, None)
+        .await
+        .map_err(|_| io::Error::other("database migration failed; startup stopped"))?;
+    Ok(database)
 }
 
 async fn health(State(database): State<DatabaseConnection>) -> (StatusCode, &'static str) {

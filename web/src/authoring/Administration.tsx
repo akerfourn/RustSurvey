@@ -5,6 +5,7 @@ import type { Session } from "./model.ts";
 import { Catalogue } from "./Catalogue.tsx";
 import { EditorScreen } from "./EditorScreen.tsx";
 import { LoginPanel } from "./LoginPanel.tsx";
+import { LssPreview } from "../LssPreview.tsx";
 
 const EMPTY_SESSION: Session = {
   authenticated: false,
@@ -12,7 +13,12 @@ const EMPTY_SESSION: Session = {
   username: null,
   csrfToken: null,
 };
-export function Administration({ id, editing }: { id: string | null; editing: boolean }) {
+interface AdministrationProps {
+  id: string | null;
+  screen: "catalogue" | "import" | "editor";
+}
+
+export function Administration({ id, screen }: AdministrationProps) {
   const [session, setSession] = useState(EMPTY_SESSION);
   const [pending, setPending] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -54,22 +60,29 @@ export function Administration({ id, editing }: { id: string | null; editing: bo
   );
   if (!pending) {
     content = <LoginPanel configured={session.configured} onLogin={setSession} />;
-    if (session.authenticated) {
+    if (session.authenticated && session.csrfToken !== null) {
       let workspace = (
         <>
-          <ImportPanel csrf={session.csrfToken ?? ""} onExpired={handleExpired} />
-          <ImportPanel csrf={session.csrfToken ?? ""} onExpired={handleExpired} format="native" />
+          <ImportPanel csrf={session.csrfToken} onExpired={handleExpired} />
+          <ImportPanel csrf={session.csrfToken} onExpired={handleExpired} format="native" />
           <Catalogue administrator={true} />
         </>
       );
-      if (editing)
+      if (screen === "editor")
         workspace = (
           <EditorScreen key={id ?? "new"} id={id} session={session} onSession={setSession} />
         );
+      if (screen === "import")
+        workspace = <LssPreview csrf={session.csrfToken} onExpired={handleExpired} />;
       content = (
         <div>
           <div className="admin-bar">
             <span>Administration · {session.username}</span>
+            <nav className="workspace-nav" aria-label="Administration">
+              <a href="/admin">Mes questionnaires</a>
+              <a href="/admin/import">Essayer un LSS</a>
+              <a href="/">Voir le catalogue public</a>
+            </nav>
             <button type="button" className="secondary" onClick={handleLogout} disabled={busy}>
               Se déconnecter
             </button>

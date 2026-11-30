@@ -1,7 +1,8 @@
 import type { TargetedEvent } from "preact";
 import { attribute, displayColumns, localizedAttribute } from "../survey/attributes.ts";
 import { fixedOptions } from "../survey/question-kinds.ts";
-import { localized, pipeText, plainText } from "../survey/text.ts";
+import { plainText } from "../survey/text.ts";
+import { inputLabel } from "./input-labels.ts";
 import type { QuestionInputProps } from "./QuestionInput.tsx";
 import { TextControl } from "./TextControl.tsx";
 
@@ -12,18 +13,14 @@ export interface InputOption {
 }
 
 export function inputOptions(props: QuestionInputProps, scale = 0): InputOption[] {
-  const { question, language, baseLanguage, answers, fields } = props;
+  const { question, language } = props;
   const fixed = fixedOptions(question.source.sourceType, language);
   if (fixed !== null) return fixed.map((item) => ({ value: item.code, label: item.label }));
   return question.choices
     .filter((choice) => choice.scale === scale)
-    .map((choice) => ({
+    .map((choice, index) => ({
       value: choice.code,
-      label: pipeText(
-        plainText(localized(choice.labels, language, baseLanguage)?.text) || choice.code,
-        answers,
-        fields,
-      ).text,
+      label: inputLabel(choice.labels, `Option ${index + 1}`, props),
     }));
 }
 
@@ -69,7 +66,7 @@ export function ChoiceInput(props: QuestionInputProps) {
   );
   if (question.source.sourceType === "!")
     control = (
-      <select name={field} value={value} aria-label={field} onChange={handleChange}>
+      <select name={field} value={value} aria-label={props.label} onChange={handleChange}>
         <option value="">Choisir…</option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>

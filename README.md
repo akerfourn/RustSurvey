@@ -50,8 +50,8 @@ privé ; une publication explicite rend la révision accessible :
 - sessions administrateur en SQL, mot de passe Argon2id et protection CSRF ;
 - SQLite par défaut, migrations testées aussi sur PostgreSQL et MariaDB.
 
-Le parcours d’import `.lss` permet toujours d’explorer un fichier et d’essayer
-une saisie locale sans compte :
+Dans l’administration, **Essayer un LSS** permet d’explorer un fichier et
+d’essayer une saisie locale :
 
 - lecture bornée, diagnostics et modèle de lecture du schéma LimeSurvey 623 ;
 - réexport de l’original à l’octet près et modification ciblée d’un titre ;
@@ -180,6 +180,11 @@ limites de cette vérification sont détaillées dans [Développement].
 
 ## Créer le premier compte administrateur
 
+Sur Ubuntu avec le paquet pilote, `./create-admin.sh` crée le compte avec un mot
+de passe saisi sans écho. L’administration est à `/admin`. Le
+[guide du pilote](docs/pilot.md#démarrage-du-paquet-local) décrit
+l’installation.
+
 Pour un essai local, copier la configuration fournie depuis la racine :
 
 ```sh
@@ -187,10 +192,10 @@ cp .env.example .env
 npm run dev
 ```
 
-Ouvrir l’adresse Vite affichée, puis **Administration**. L’exemple utilise
-`admin` / `rustsurvey-dev-only`, des identifiants publics réservés aux tests
-locaux. Choisir un mot de passe privé hors de ces tests. Après connexion,
-cliquer sur **Créer un questionnaire**, ajouter les questions et enregistrer. Le
+Ouvrir `/admin` sur l’adresse Vite affichée. L’exemple utilise `admin` /
+`rustsurvey-dev-only`, des identifiants publics réservés aux tests locaux.
+Choisir un mot de passe privé hors de ces tests. Après connexion, cliquer sur
+**Créer un questionnaire**, ajouter les questions et enregistrer. Le
 questionnaire reste un brouillon privé. **Publier cette révision** le rend
 visible dans le catalogue public ; son lien permet une saisie locale sans
 compte. Les modifications suivantes restent privées jusqu’à publication. Les
@@ -226,8 +231,8 @@ défaut reste un minimum de 12 caractères.
 Le compte est créé uniquement si aucun administrateur n’existe. Ensuite,
 `ADMIN_PASSWORD` peut être retiré du `.env` et de l’environnement ; le compte et
 les sessions survivent aux redémarrages. Modifier cette variable ne réinitialise
-pas un compte existant. Sans compte configuré, le catalogue et l’import restent
-accessibles. Voir [Administration] pour les limites et la configuration HTTPS.
+pas un compte existant. Le catalogue public reste accessible avant la création
+du compte. Voir [Administration] pour les limites et la configuration HTTPS.
 
 ## Essayer le viewer LSS
 
@@ -242,12 +247,12 @@ transmet directement l’adresse retenue au proxy Vite. Ctrl+C arrête les deux
 services. Un `BIND_ADDRESS` explicite conserve le port demandé.
 
 Ouvrir l’adresse affichée par Vite, <http://127.0.0.1:5173> par défaut. Si ce
-port est occupé, Vite choisit automatiquement le prochain port disponible.
-Ouvrir **Essayer un LSS**, puis cliquer sur **Essayer l’exemple** ou
-sélectionner un `.lss` et cliquer sur **Analyser le fichier**. L’exemple
-contient douze questions, quatre groupes et deux langues. Choisir Rust fait
-apparaître un groupe ; cocher « Autre objectif » fait apparaître une question de
-précision.
+port est occupé, Vite choisit automatiquement le prochain port disponible. Se
+connecter à `/admin`, ouvrir **Essayer un LSS**, puis cliquer sur **Essayer
+l’exemple** ou sélectionner un `.lss` et cliquer sur **Analyser le fichier**.
+L’exemple contient douze questions, quatre groupes et deux langues. Choisir Rust
+fait apparaître un groupe ; cocher « Autre objectif » fait apparaître une
+question de précision.
 
 Le bouton **Essayer les 28 types** ouvre une seconde démonstration couvrant les
 28 types sans fichiers, leurs variantes locales et un calcul. Le

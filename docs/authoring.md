@@ -47,7 +47,7 @@ Le XML original est conservé séparément en SQL et téléchargé uniquement ap
 authentification. Il reste identique après les modifications de conditions. Ce
 téléchargement ne constitue pas un réexport de la définition modifiée. Un second
 lien exporte les conditions de la révision enregistrée dans le LSS. Le parcours
-`/import` reste une inspection temporaire, sans enregistrement.
+`/admin/import` permet une inspection temporaire après connexion.
 
 ## Importer et modifier des conditions
 
@@ -242,6 +242,11 @@ valeur.
 
 Une base contenant déjà le compte ignore les identifiants de bootstrap : ils ne
 remplacent jamais le mot de passe existant.
+
+La commande native `rustsurvey-server admin create [identifiant]` utilise le
+même `.env`, initialise la base si nécessaire et lit le mot de passe sur son
+entrée standard. Elle refuse un second compte. Le script `./create-admin.sh` du
+paquet Unix fournit une invite à saisie masquée.
 
 Les nouvelles installations conservent questionnaires et compte dans
 `.data/rustsurvey.db`. Les chemins explicites et l’ancienne base racine restent

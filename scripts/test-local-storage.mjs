@@ -21,6 +21,7 @@ let interrupted = false;
 const temporary = await mkdtemp(join(tmpdir(), "rustsurvey-local-http-"));
 const image = await readFile(join(root, "crates/server/tests/fixtures/pixel.png"));
 const media = ["00000000-0000-4000-8000-000000000010", "00000000-0000-4000-8000-000000000011"];
+const adminPassword = "synthetic-admin-password";
 let child;
 let base;
 let cookie = "";
@@ -31,10 +32,7 @@ function interrupt() {
 }
 process.on("SIGINT", interrupt);
 process.on("SIGTERM", interrupt);
-async function start(backend) {
-  if (interrupted) {
-    throw new Error("Local storage checks interrupted");
-  }
+function binaryEnvironment(backend) {
   const environment = {
     ...process.env,
     BIND_ADDRESS: "127.0.0.1:0",
@@ -42,7 +40,6 @@ async function start(backend) {
     OBJECT_STORE_BACKEND: backend,
     OBJECT_STORE_DIRECTORY: ".data/media",
     ADMIN_USERNAME: "admin",
-    ADMIN_PASSWORD: "synthetic-admin-password",
     ADMIN_COOKIE_SECURE: "false",
     DEV_ALLOW_WEAK_PASSWORDS: "false",
   };
@@ -60,9 +57,33 @@ async function start(backend) {
     });
   }
   delete environment.DATABASE_URL;
+  delete environment.ADMIN_PASSWORD;
+  return environment;
+}
+
+async function createAdmin(username, password, expectedExit) {
+  const process = spawn(binary, ["admin", "create", username], {
+    cwd: temporary,
+    env: binaryEnvironment("sql"),
+    windowsHide: true,
+    stdio: ["pipe", "ignore", "ignore"],
+  });
+  const exit = new Promise((resolve, reject) => {
+    process.on("error", reject);
+    process.on("close", resolve);
+    process.stdin.on("error", reject);
+  });
+  process.stdin.end(`${password}\n`);
+  assert.equal(await exit, expectedExit, "administrator creation command");
+}
+
+async function start(backend) {
+  if (interrupted) {
+    throw new Error("Local storage checks interrupted");
+  }
   child = spawn(binary, [], {
     cwd: temporary,
-    env: environment,
+    env: binaryEnvironment(backend),
     windowsHide: true,
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -660,13 +681,28 @@ async function verifySourceImport(fixture) {
 try {
   await start("sql");
   assert.ok((await stat(join(temporary, ".data/rustsurvey.db"))).isFile());
+  assert.equal((await json("/api/admin/session")).configured, false);
+  await request("/api/surveys/example.lss", {}, 401);
+  await request("/api/surveys/inspect", { method: "POST" }, 401);
+  await stop();
+  await createAdmin("admin", adminPassword, 0);
+  await createAdmin("admin", "another-synthetic-password", 1);
+  await start("sql");
   const authentication = await request("/api/admin/login", {
     method: "POST",
-    body: JSON.stringify({ username: "admin", password: "synthetic-admin-password" }),
+    body: JSON.stringify({ username: "admin", password: adminPassword }),
     headers: { "Content-Type": "application/json" },
   });
   cookie = authentication.headers.getSetCookie()[0].split(";")[0];
   csrf = (await authentication.json()).csrfToken;
+  const example = await (await request("/api/surveys/example.lss")).arrayBuffer();
+  await request("/api/surveys/inspect", { method: "POST", headers: { "X-CSRF-Token": "" } }, 403);
+  const inspection = await request("/api/surveys/inspect", {
+    method: "POST",
+    headers: { "Content-Type": "application/xml" },
+    body: example,
+  });
+  assert.ok((await inspection.json()).study.groups.length > 0);
   const collection = await collectionFixture();
   const sourceImport = await sourceImportFixture();
   const definition = {

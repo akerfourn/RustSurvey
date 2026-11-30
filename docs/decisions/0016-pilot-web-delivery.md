@@ -9,7 +9,7 @@ invalide arrête le démarrage avant l'ouverture de la base.
 
 Le serveur charge `index.html` et les ressources reconnues de `assets/` dans un
 instantané partagé. Aucune route HTTP n'ouvre un fichier. Il sert la même page
-HTML sur les chemins reconnus de l'interface, dont `/admin`, `/import`,
+HTML sur les chemins reconnus de l'interface, dont `/admin`, `/admin/import`,
 `/studies/{id}`, `/runs/{id}` et `/responses`. Les autres chemins retournent 404
 hors des ressources chargées et des routes API. Les API gardent leurs contrôles
 d'accès et leurs propres corps de réponse.

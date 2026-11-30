@@ -1,7 +1,16 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
+import {
+  chmod,
+  copyFile,
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  writeFile,
+} from "node:fs/promises";
 import { arch, platform } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -78,16 +87,21 @@ await cp(join(root, "web/dist"), join(output, "web"), {
   force: false,
 });
 await copyFile(join(root, "docs/pilot.md"), join(output, "LIRE-MOI.md"));
+if (platform() !== "win32") {
+  const launcher = join(output, "create-admin.sh");
+  await copyFile(join(root, "scripts/create-admin.sh"), launcher);
+  await chmod(launcher, 0o755);
+}
 await writeFile(
   join(output, ".env.example"),
-  `# LOCAL PILOT. Set a private password before starting.
+  `# LOCAL PILOT. Create the administrator with rustsurvey-server admin create.
 BIND_ADDRESS=127.0.0.1:3000
 STATIC_ASSETS_DIRECTORY=web
 DATABASE_URL=sqlite://.data/rustsurvey.db?mode=rwc
 OBJECT_STORE_BACKEND=file
 OBJECT_STORE_DIRECTORY=.data/media
 ADMIN_USERNAME=admin
-ADMIN_PASSWORD=
+# ADMIN_PASSWORD=
 ADMIN_COOKIE_SECURE=false
 DEV_ALLOW_WEAK_PASSWORDS=false
 COLLECTION_WRITE_QUEUE_CAPACITY=8

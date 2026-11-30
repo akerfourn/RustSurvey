@@ -122,6 +122,7 @@ async fn test_web_build_should_serve_application_pages_at_direct_urls() {
         "/import".into(),
         "/admin".into(),
         "/admin/new".into(),
+        "/admin/import".into(),
         "/responses".into(),
         format!("/admin/edit/{id}"),
         format!("/studies/{id}"),

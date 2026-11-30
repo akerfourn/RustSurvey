@@ -2,20 +2,11 @@ import type { TargetedEvent } from "preact";
 import { attribute, localizedAttribute } from "../survey/attributes.ts";
 import { fieldName } from "../survey/cells.ts";
 import { matrixOptions } from "../survey/matrix-options.ts";
-import { localized, pipeText, plainText } from "../survey/text.ts";
+import { plainText } from "../survey/text.ts";
 import { inputOptions } from "./ChoiceInput.tsx";
+import { inputLabel } from "./input-labels.ts";
 import type { QuestionInputProps } from "./QuestionInput.tsx";
 import { TextControl } from "./TextControl.tsx";
-
-export function subquestionLabel(id: string, props: QuestionInputProps): string {
-  const row = props.question.subquestions.find((item) => item.id === id);
-  if (row === undefined) return "";
-  return pipeText(
-    plainText(localized(row.labels, props.language, props.baseLanguage)?.text) || row.code,
-    props.answers,
-    props.fields,
-  ).text;
-}
 
 export function GridInput(props: QuestionInputProps) {
   const { question, answers, onAnswer, activeFields, language, baseLanguage } = props;
@@ -25,9 +16,9 @@ export function GridInput(props: QuestionInputProps) {
   function handleSelect(event: TargetedEvent<HTMLSelectElement>): void {
     onAnswer(event.currentTarget.name, event.currentTarget.value);
   }
-  const columnLabels = columns.map((column) => ({
+  const columnLabels = columns.map((column, index) => ({
     id: column.id,
-    label: subquestionLabel(column.id, props),
+    label: inputLabel(column.labels, `Colonne ${index + 1}`, props),
   }));
   if (dual)
     for (const [index, name] of ["dualscale_headerA", "dualscale_headerB"].entries())
@@ -50,7 +41,8 @@ export function GridInput(props: QuestionInputProps) {
       {column.label}
     </th>
   ));
-  const content = rows.map((row) => {
+  const content = rows.map((row, index) => {
+    const rowLabel = inputLabel(row.labels, `Ligne ${index + 1}`, props);
     const cells = columnLabels.map((column) => {
       let field = `${fieldName(question.source, row)}_${column.id}`;
       if (!dual) {
@@ -58,7 +50,7 @@ export function GridInput(props: QuestionInputProps) {
         if (sourceColumn === undefined) return null;
         field = fieldName(question.source, row, sourceColumn);
       }
-      const label = `${subquestionLabel(row.id, props)} — ${column.label}`;
+      const label = `${rowLabel} — ${column.label}`;
       let input = (
         <TextControl
           {...props}
@@ -100,18 +92,13 @@ export function GridInput(props: QuestionInputProps) {
     });
     return (
       <tr key={row.id}>
-        <th scope="row">{subquestionLabel(row.id, props)}</th>
+        <th scope="row">{rowLabel}</th>
         {cells}
       </tr>
     );
   });
   return (
-    <div
-      className="array-scroll"
-      role="region"
-      aria-label={`Tableau ${question.source.code}`}
-      tabIndex={0}
-    >
+    <div className="array-scroll" role="region" aria-label={props.label} tabIndex={0}>
       <table className="array-table">
         <caption>Une réponse par cellule.</caption>
         <thead>

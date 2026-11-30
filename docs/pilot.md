@@ -12,8 +12,8 @@ qualifiées : pertinences, validations, filtres, exclusivités, calculs et valeu
 par défaut prises en charge. Une fonction incompatible bloque l'ouverture avec
 un diagnostic. Le pilote n'annonce pas la parité complète avec LimeSurvey.
 
-Les questionnaires et leurs aperçus sont publics. Les réponses, originaux
-importés et téléchargements administratifs restent privés. L'installation
+Les questionnaires et leurs aperçus sont publics. L’espace `/admin` rassemble
+l’éditeur, l’analyse LSS et les téléchargements administratifs. L'installation
 possède un seul compte administrateur. Les restrictions d'invitation portent sur
 la participation ; elles ne rendent pas les définitions confidentielles.
 
@@ -31,30 +31,33 @@ Linux, les bibliothèques système doivent être compatibles avec la machine de
 construction. Le paquet contient un binaire natif ; il ne s'agit pas d'un
 exécutable universel.
 
-1. Copier `.env.example` en `.env` dans le dossier du paquet.
-2. Renseigner `ADMIN_PASSWORD` avec un mot de passe privé d'au moins 12
-   caractères. Il initialise seulement le premier compte.
-3. Depuis ce dossier, lancer le serveur.
+Depuis le dossier du paquet, copier `.env.example` en `.env` lors de la première
+installation. Au premier démarrage, le serveur crée `.data/rustsurvey.db` et
+applique les migrations. Les redémarrages réutilisent cette base.
 
-PowerShell :
-
-```powershell
-Copy-Item .env.example .env
-# Renseigner ADMIN_PASSWORD dans .env avant de lancer le serveur.
-.\rustsurvey-server.exe
-```
-
-Linux ou macOS :
+Sur **Ubuntu Server 24.04 amd64**, le script demande le mot de passe sans
+l’afficher et initialise SQLite si nécessaire. Choisir au moins 12 caractères.
 
 ```sh
 cp .env.example .env
-# Renseigner ADMIN_PASSWORD dans .env avant de lancer le serveur.
+./create-admin.sh
 ./rustsurvey-server
 ```
 
-Ouvrir `http://127.0.0.1:3000/`, puis **Administration**. Le compte initial est
-`admin`, avec le mot de passe choisi. `Ctrl+C` arrête le serveur. Les mêmes
-questionnaires, réponses et sessions reviennent au prochain démarrage.
+Le script accepte un identifiant en argument, avec `admin` par défaut dans le
+paquet. Pour une installation automatisée, la commande native
+`rustsurvey-server admin create [identifiant]` lit une ligne de mot de passe sur
+son entrée standard. Elle refuse de remplacer un compte existant. Le service
+peut démarrer avant la création du compte. Dans ce cas, `/admin` invite à créer
+le compte initial.
+
+Sur un paquet Windows, `ADMIN_PASSWORD` reste une option de bootstrap du premier
+compte. Renseigner la variable dans `.env` avant de lancer le programme, puis la
+retirer une fois le compte créé.
+
+Le catalogue public est à `http://127.0.0.1:3000/` et l’espace d’administration
+à `http://127.0.0.1:3000/admin`. `Ctrl+C` arrête le serveur. Les questionnaires,
+réponses et sessions sont retrouvés au prochain démarrage.
 
 La configuration locale écoute seulement la boucle locale et autorise un cookie
 HTTP local. Pour tester depuis un autre poste, utiliser un hébergement HTTPS
@@ -69,9 +72,10 @@ directement cette configuration locale sur Internet.
 2. Dans **Collecter des réponses**, choisir une présentation et **Public —
    limiter à un envoi par navigateur**, puis ouvrir la campagne sur la version
    enregistrée.
-3. Ouvrir le lien de participation. Répondre Oui à `GATE`, saisir `24` pour
-   `AGE`, choisir une réponse et écrire un court texte dans `NOTE`. Le calcul
-   `SCORE` doit donner `25`.
+3. Ouvrir le lien de participation. Répondre Oui à la première question, saisir
+   `24` dans le champ numérique de la page suivante, choisir une réponse et
+   écrire un court texte. Vérifier les réponses enregistrées dans
+   l’administration.
 4. Sauvegarder, conserver le lien privé de reprise puis arrêter le serveur. Le
    relancer, reprendre la réponse et la soumettre. Revenir au lien public avec
    le même navigateur doit signaler la limitation après cet envoi.
@@ -123,11 +127,13 @@ Depuis le dépôt avec ses outils de build installés :
 npm run package:pilot
 ```
 
-La commande construit le client et Rust en release, avec les trois pilotes SQL.
-Elle crée un dossier neuf dans `target/pilot/`, sans écraser les précédents.
-Elle copie seulement le binaire, le build web, ce guide, une configuration sans
-mot de passe et deux exemples synthétiques. Aucun `.env`, objet, compte ou base
-de travail n'est copié.
+Sur Ubuntu 24.04 amd64 avec l’outillage du dépôt, cette commande prépare le
+paquet natif pour ce système. La commande construit le client et Rust en
+release, avec les trois pilotes SQL. Elle crée un dossier neuf dans
+`target/pilot/`, sans écraser les précédents. Elle copie le binaire, le build
+web, ce guide, une configuration sans mot de passe et deux exemples
+synthétiques. Le script de création du compte est inclus dans les paquets Unix.
+Aucun `.env`, objet, compte ou base de travail n'est copié.
 
 Avant d'annoncer la réussite, la commande exécute le paquet sur des données
 temporaires : ressources web et cache, contrôles d'accès, campagnes natives et

@@ -29,12 +29,14 @@ doit être réintroduit.
 | Structure LSS | Import, original privé, pertinences réexportables et export des créations natives       | Fidélité limitée au profil représentable et aux cas de référence                         |
 | Formulaires   | Défauts v4, exclusivités, filtres, calculs et profil importé qualifié                   | Anciennes conditions, autres options et interactions à compléter                         |
 | Médias        | Port objet SQL, fichiers, mémoire et S3 indexé ; images natives                         | Médias importés et fichiers participants absents de la collecte                          |
-| Livraison     | Client servi par Rust, URL directes, paquet pilote, recette HTTP et guides              | Recette navigateur, déploiement cible et restauration à vérifier                         |
+| Livraison     | Client servi par Rust, paquet pilote, SQLite au démarrage et CLI du premier compte      | Déploiement et restauration sur la cible à vérifier                                      |
 
 Les périmètres [éditeur](authoring.md), [viewer](viewer.md),
 [collecte](collection.md), [participation](participation.md) et
 [exécution importée](import-execution.md) décrivent les garanties exactes.
-L’absence de diagnostic sur un import ne prouve pas la parité.
+L’analyse LSS se fait dans l’administration. Le participant voit les libellés
+des questions et leurs indications, sans les codes de champs. L’absence de
+diagnostic sur un import ne prouve pas la parité.
 
 Des preuves réelles dans LimeSurvey 6.5.14 existent déjà pour le LSS natif, les
 cellules, deux réponses VV, les défauts et plusieurs règles de formulaire. Voir

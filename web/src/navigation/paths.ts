@@ -8,8 +8,8 @@ const RESUME = new RegExp(`^#(${ID})/(${TOKEN})(?:/invite/(${TOKEN}))?$`);
 const LEGACY_INVITATION = new RegExp(`^/runs/(${ID})/invite/(${TOKEN})$`);
 
 export type Page =
-  | { kind: "catalogue" | "import" | "missing" }
-  | { kind: "admin"; id: string | null; editing: boolean }
+  | { kind: "catalogue" | "missing" }
+  | { kind: "admin"; screen: "catalogue" | "import" | "editor"; id: string | null }
   | { kind: "study"; id: string; revision: number | null }
   | { kind: "run"; id: string; invitationToken: string | undefined }
   | { kind: "response"; id: string; token: string; invitationToken: string | undefined };
@@ -45,11 +45,11 @@ function isHomePath(path: string): boolean {
 export function pageFromPath(path: string, fragment: string): Page {
   if (isHomePath(path) && (!fragment.startsWith("#/") || fragment === "#/"))
     return { kind: "catalogue" };
-  if (path === "/import") return { kind: "import" };
-  if (path === "/admin") return { kind: "admin", id: null, editing: false };
-  if (path === "/admin/new") return { kind: "admin", id: null, editing: true };
+  if (path === "/admin") return { kind: "admin", screen: "catalogue", id: null };
+  if (path === "/admin/import") return { kind: "admin", screen: "import", id: null };
+  if (path === "/admin/new") return { kind: "admin", screen: "editor", id: null };
   const edit = EDIT.exec(path);
-  if (edit !== null) return { kind: "admin", id: edit[1]!, editing: true };
+  if (edit !== null) return { kind: "admin", screen: "editor", id: edit[1]! };
   const study = STUDY.exec(path);
   if (study !== null) {
     const revision = study[2] === undefined ? null : Number(study[2]);
@@ -75,6 +75,7 @@ export function pageFromPath(path: string, fragment: string): Page {
 }
 
 function legacyDestination(path: string): string | null {
+  if (path === "/import") return "/admin/import";
   const invitation = LEGACY_INVITATION.exec(path);
   if (invitation !== null) return invitationPath(invitation[1]!, invitation[2]!);
 
@@ -89,8 +90,10 @@ function legacyDestination(path: string): string | null {
 }
 
 export function legacyPageUrl(url: URL): string | null {
-  if (!isHomePath(url.pathname) || !url.hash.startsWith("#/")) return null;
-  const destination = legacyDestination(url.hash.slice(1));
+  let destination: string | null = null;
+  if (url.pathname === "/import") destination = "/admin/import";
+  else if (isHomePath(url.pathname) && url.hash.startsWith("#/"))
+    destination = legacyDestination(url.hash.slice(1));
   if (destination === null) return null;
 
   const target = new URL(destination, url.origin);

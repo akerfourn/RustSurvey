@@ -10,6 +10,7 @@ import { TextControl } from "./TextControl.tsx";
 
 export interface QuestionInputProps {
   question: RuntimeQuestion;
+  label: string;
   answers: Answers;
   language: string;
   baseLanguage: string | null;
@@ -23,7 +24,7 @@ export interface QuestionInputProps {
 }
 
 export function QuestionInput(props: QuestionInputProps) {
-  const { question, answers, onAnswer, onLanguage, languages, language } = props;
+  const { question, label, answers, onAnswer, onLanguage, languages, language } = props;
   const type = question.source.sourceType;
   function handleLanguage(event: TargetedEvent<HTMLSelectElement>): void {
     const value = event.currentTarget.value;
@@ -36,7 +37,7 @@ export function QuestionInput(props: QuestionInputProps) {
   if (type === "R") return <RankingInput {...props} />;
   if (type === "*")
     return (
-      <output className="computed-answer" aria-label={`Résultat ${question.source.code}`}>
+      <output className="computed-answer" aria-label={label}>
         {answers.get(question.source.code) ?? ""}
       </output>
     );
@@ -50,5 +51,5 @@ export function QuestionInput(props: QuestionInputProps) {
         ))}
       </select>
     );
-  return <TextControl {...props} field={question.source.code} label={question.source.code} />;
+  return <TextControl {...props} field={question.source.code} />;
 }

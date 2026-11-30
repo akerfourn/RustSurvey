@@ -2,8 +2,12 @@
 use sea_orm::ConnectOptions;
 use std::time::Duration;
 
+pub fn is_memory_database(url: &str) -> bool {
+    url.starts_with("sqlite:") && (url.contains(":memory:") || url.contains("mode=memory"))
+}
+
 pub fn options(url: String) -> ConnectOptions {
-    let memory_database = url == "sqlite::memory:" || url.contains("mode=memory");
+    let memory_database = is_memory_database(&url);
     let mut options = ConnectOptions::new(url);
     options
         .min_connections(if memory_database { 1 } else { 0 })

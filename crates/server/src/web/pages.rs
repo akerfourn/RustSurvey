@@ -1,7 +1,7 @@
 pub(super) fn is_page_path(path: &str) -> bool {
     if matches!(
         path,
-        "/" | "/import" | "/admin" | "/admin/new" | "/responses"
+        "/" | "/import" | "/admin" | "/admin/new" | "/admin/import" | "/responses"
     ) {
         return true;
     }

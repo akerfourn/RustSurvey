@@ -5,7 +5,6 @@ import type { QuestionInputProps } from "./QuestionInput.tsx";
 
 interface TextControlProps extends QuestionInputProps {
   field: string;
-  label: string;
   type?: string;
   disabled?: boolean;
 }

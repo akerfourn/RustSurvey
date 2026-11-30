@@ -133,12 +133,12 @@ réglages système. Rust doit déjà être installé.
 - Mode fichiers de l’exemple : `.data/media/`.
 - Données privées ignorées par Git et refusées par le serveur Vite.
 
-La page présente les questionnaires publics. **Administration** ouvre le premier
-éditeur natif après connexion ; la configuration `.env` du compte est décrite
-dans le [README](../README.md). **Essayer un LSS** ouvre le [viewer](viewer.md).
-Son upload et le lien de contrôle utilisent le proxy Vite vers l’API ; les
-réponses sont uniquement en mémoire dans le navigateur. Le serveur gère Ctrl+C
-et, sur Unix, SIGTERM pour terminer proprement.
+La page présente les questionnaires publics. `/admin` ouvre le premier éditeur
+natif après connexion ; la configuration `.env` du compte est décrite dans le
+[README](../README.md). Après connexion, **Essayer un LSS** ouvre le
+[viewer](viewer.md). Son upload et le lien de contrôle utilisent le proxy Vite
+vers l’API ; les réponses sont uniquement en mémoire dans le navigateur. Le
+serveur gère Ctrl+C et, sur Unix, SIGTERM pour terminer proprement.
 
 Si le port 5173 est occupé, Vite choisit automatiquement le prochain port
 disponible et affiche l’adresse retenue dans le terminal.

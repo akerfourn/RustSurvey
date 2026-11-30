@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { inspectFile, loadExample } from "./api/inspection.ts";
+import { inspectFile, InspectionSessionExpired, loadExample } from "./api/inspection.ts";
 import { InspectionView } from "./components/InspectionView.tsx";
 import { UploadPanel } from "./components/UploadPanel.tsx";
 import { ViewerBoundary } from "./components/ViewerBoundary.tsx";
@@ -11,7 +11,12 @@ interface ImportedStudy {
   id: number;
 }
 
-export function LssPreview() {
+interface PreviewProps {
+  csrf: string;
+  onExpired: () => void;
+}
+
+export function LssPreview({ csrf, onExpired }: PreviewProps) {
   const [file, setFile] = useState<File | null>(null);
   const [imported, setImported] = useState<ImportedStudy | null>(null);
   const [loading, setLoading] = useState(false);
@@ -30,12 +35,16 @@ export function LssPreview() {
       let selected = file;
       if (example !== null) selected = await loadExample(controller.signal, example);
       if (selected === null) throw new Error("Sélectionnez un fichier LSS.");
-      const inspection = await inspectFile(selected, controller.signal);
+      const inspection = await inspectFile(selected, csrf, controller.signal);
       if (controller.signal.aborted) return;
       sequence.current += 1;
       setImported({ inspection, filename: selected.name, id: sequence.current });
     } catch (cause) {
       if (controller.signal.aborted) return;
+      if (cause instanceof InspectionSessionExpired) {
+        onExpired();
+        return;
+      }
       let message = "Le backend est injoignable. Vérifiez qu’il est démarré puis réessayez.";
       if (cause instanceof Error && !(cause instanceof TypeError)) message = cause.message;
       setError(message);
@@ -76,40 +85,20 @@ export function LssPreview() {
     );
   return (
     <>
-      <header className="site-header">
-        <a className="brand" href="/">
-          RustSurvey<span className="version-tag">Aperçu local</span>
-        </a>
-        <span className="target-label">LimeSurvey 6.5.14 · Schéma 623</span>
-      </header>
-      <main>
-        <div className="hero">
-          <p className="eyebrow">Du fichier au questionnaire</p>
-          <h1>
-            Explorez votre étude.
-            <br />
-            Essayez son parcours.
-          </h1>
-          <p>
-            Un import LSS, un viewer interactif et des réponses locales. Le serveur analyse la
-            structure ; le navigateur fait tourner l’aperçu.
-          </p>
-        </div>
-        <UploadPanel
-          file={file}
-          loading={loading}
-          error={error}
-          onFile={handleFile}
-          onInspect={handleInspect}
-          onExample={handleExample}
-          onControls={handleControls}
-        />
-        {resultContent}
-      </main>
-      <footer>
-        RustSurvey · Prototype de moteur de questionnaires ·{" "}
-        <a href="/api/health">État du backend</a>
-      </footer>
+      <div className="hero">
+        <h1>Essayer un LSS</h1>
+        <p>Inspectez un fichier LimeSurvey et essayez sa saisie dans un aperçu temporaire.</p>
+      </div>
+      <UploadPanel
+        file={file}
+        loading={loading}
+        error={error}
+        onFile={handleFile}
+        onInspect={handleInspect}
+        onExample={handleExample}
+        onControls={handleControls}
+      />
+      {resultContent}
     </>
   );
 }

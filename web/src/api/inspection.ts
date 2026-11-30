@@ -239,16 +239,32 @@ const ERROR_MESSAGES = new Map([
   ["upload_timeout", "Le transfert a dépassé le délai autorisé. Réessayez."],
 ]);
 
-export async function inspectFile(file: File, signal: AbortSignal): Promise<Inspection> {
+export class InspectionSessionExpired extends Error {}
+
+function requireSession(response: Response): void {
+  if (response.status === 401 || response.status === 403)
+    throw new InspectionSessionExpired("Reconnectez-vous pour analyser un LSS.");
+}
+
+export async function inspectFile(
+  file: File,
+  csrf: string,
+  signal: AbortSignal,
+): Promise<Inspection> {
   if (file.size === 0) throw new Error("Le fichier sélectionné est vide.");
   if (file.size > MAX_UPLOAD_BYTES) throw new Error("Le fichier dépasse la limite de 8 Mio.");
   const response = await fetch("/api/surveys/inspect", {
     method: "POST",
-    headers: { "Content-Type": "application/xml" },
+    headers: {
+      "Content-Type": "application/xml",
+      "X-Requested-With": "RustSurvey",
+      "X-CSRF-Token": csrf,
+    },
     body: file,
     signal,
     cache: "no-store",
   });
+  requireSession(response);
   const body: unknown = await response.json();
   if (!response.ok) {
     const details = record(record(body).error);
@@ -263,6 +279,7 @@ export async function loadExample(
   variant: "example" | "controls" = "example",
 ): Promise<File> {
   const response = await fetch(`/api/surveys/${variant}.lss`, { signal, cache: "no-store" });
+  requireSession(response);
   if (!response.ok)
     throw new Error("L’exemple n’est pas disponible. Vérifiez que le backend est démarré.");
   return new File([await response.blob()], `rustsurvey-${variant}.lss`, {

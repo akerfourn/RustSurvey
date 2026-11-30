@@ -1,5 +1,4 @@
 import { useLayoutEffect } from "preact/hooks";
-import { LssPreview } from "./LssPreview.tsx";
 import { Catalogue } from "./authoring/Catalogue.tsx";
 import { Administration } from "./authoring/Administration.tsx";
 import { PublicStudy } from "./authoring/PublicStudy.tsx";
@@ -11,7 +10,7 @@ import { usePageUrl } from "./navigation/usePageUrl.ts";
 
 function pageContent(page: Page) {
   if (page.kind === "catalogue") return <Catalogue />;
-  if (page.kind === "admin") return <Administration id={page.id} editing={page.editing} />;
+  if (page.kind === "admin") return <Administration id={page.id} screen={page.screen} />;
   if (page.kind === "study")
     return (
       <PublicStudy key={`${page.id}:${page.revision}`} id={page.id} revision={page.revision} />
@@ -44,27 +43,22 @@ export function App() {
   if (legacy !== null) return <p role="status">Ouverture de la page…</p>;
 
   const page = pageFromPath(address.pathname, address.hash);
-  if (page.kind === "import")
-    return (
-      <NavigationContext.Provider value={navigation}>
-        <LssPreview />
-      </NavigationContext.Provider>
-    );
   const content = pageContent(page);
+  let home = "/";
+  let area = "Questionnaires publics";
+  if (page.kind === "admin") {
+    home = "/admin";
+    area = "Administration";
+  }
   return (
     <NavigationContext.Provider value={navigation}>
       <header className="site-header">
-        <a className="brand" href="/">
+        <a className="brand" href={home}>
           RustSurvey
         </a>
-        <nav className="workspace-nav" aria-label="Navigation principale">
-          <a href="/">Questionnaires</a>
-          <a href="/import">Essayer un LSS</a>
-          <a href="/admin">Administration</a>
-        </nav>
       </header>
       <main>{content}</main>
-      <footer>RustSurvey · Éditeur et questionnaires publics</footer>
+      <footer>RustSurvey · {area}</footer>
     </NavigationContext.Provider>
   );
 }

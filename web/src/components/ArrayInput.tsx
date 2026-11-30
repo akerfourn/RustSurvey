@@ -3,8 +3,7 @@ import { attribute } from "../survey/attributes.ts";
 import { inputOptions } from "./ChoiceInput.tsx";
 import { GridInput } from "./GridInput.tsx";
 import { fieldName } from "../survey/cells.ts";
-import { localized, pipeText, plainText } from "../survey/text.ts";
-import type { SurveySubquestion } from "../survey/types.ts";
+import { inputLabel } from "./input-labels.ts";
 import type { QuestionInputProps } from "./QuestionInput.tsx";
 
 interface RadioCellProps {
@@ -55,15 +54,6 @@ function options(props: QuestionInputProps): ArrayOption[] {
   return choices;
 }
 
-function subquestionLabel(subquestion: SurveySubquestion, props: QuestionInputProps): string {
-  return pipeText(
-    plainText(localized(subquestion.labels, props.language, props.baseLanguage)?.text) ||
-      subquestion.code,
-    props.answers,
-    props.fields,
-  ).text;
-}
-
 function subquestionHeaderId(questionId: string, subquestionId: string): string {
   return `array-${questionId}-subquestion-${subquestionId}`;
 }
@@ -78,7 +68,7 @@ function ChoiceArray(props: QuestionInputProps) {
       {choice.label}
     </th>
   ));
-  let rows = subquestions.map((subquestion) => {
+  let rows = subquestions.map((subquestion, index) => {
     const field = fieldName(question.source, subquestion);
     const headerId = subquestionHeaderId(question.source.id, subquestion.id);
     const cells = choices.map((choice) => (
@@ -95,7 +85,7 @@ function ChoiceArray(props: QuestionInputProps) {
     return (
       <tr key={subquestion.id}>
         <th id={headerId} scope="row">
-          {subquestionLabel(subquestion, props)}
+          {inputLabel(subquestion.labels, `Ligne ${index + 1}`, props)}
         </th>
         {cells}
       </tr>
@@ -104,13 +94,13 @@ function ChoiceArray(props: QuestionInputProps) {
   let instruction = "Un choix par ligne.";
   if (transpose) {
     instruction = "Un choix par colonne.";
-    headers = subquestions.map((subquestion) => (
+    headers = subquestions.map((subquestion, index) => (
       <th
         key={subquestion.id}
         id={subquestionHeaderId(question.source.id, subquestion.id)}
         scope="col"
       >
-        {subquestionLabel(subquestion, props)}
+        {inputLabel(subquestion.labels, `Colonne ${index + 1}`, props)}
       </th>
     ));
     rows = choices.map((choice) => {
@@ -139,12 +129,7 @@ function ChoiceArray(props: QuestionInputProps) {
     });
   }
   return (
-    <div
-      className="array-scroll"
-      role="region"
-      aria-label={`Tableau ${question.source.code}`}
-      tabIndex={0}
-    >
+    <div className="array-scroll" role="region" aria-label={props.label} tabIndex={0}>
       <table className="array-table">
         <caption>{instruction}</caption>
         <thead>
@@ -169,12 +154,12 @@ function CheckboxMatrix(props: QuestionInputProps) {
     if (input.checked) value = "1";
     onAnswer(input.name, value);
   }
-  const headers = columnAxis.map((column) => (
+  const headers = columnAxis.map((column, index) => (
     <th key={column.id} id={subquestionHeaderId(question.source.id, column.id)} scope="col">
-      {subquestionLabel(column, props)}
+      {inputLabel(column.labels, `Colonne ${index + 1}`, props)}
     </th>
   ));
-  const rows = rowAxis.map((row) => {
+  const rows = rowAxis.map((row, index) => {
     const rowHeader = subquestionHeaderId(question.source.id, row.id);
     const cells = columnAxis.map((column) => {
       const field = fieldName(question.source, row, column);
@@ -196,19 +181,14 @@ function CheckboxMatrix(props: QuestionInputProps) {
     return (
       <tr key={row.id}>
         <th id={rowHeader} scope="row">
-          {subquestionLabel(row, props)}
+          {inputLabel(row.labels, `Ligne ${index + 1}`, props)}
         </th>
         {cells}
       </tr>
     );
   });
   return (
-    <div
-      className="array-scroll"
-      role="region"
-      aria-label={`Matrice ${question.source.code}`}
-      tabIndex={0}
-    >
+    <div className="array-scroll" role="region" aria-label={props.label} tabIndex={0}>
       <table className="array-table">
         <caption>Plusieurs cases peuvent être cochées par ligne.</caption>
         <thead>
@@ -244,11 +224,11 @@ function DropdownArray(props: QuestionInputProps) {
   ));
   const rows = question.subquestions
     .filter((row) => row.scale === 0)
-    .map((row) => {
+    .map((row, index) => {
       const field = fieldName(question.source, row);
       return (
         <label className="subquestion" key={row.id}>
-          {subquestionLabel(row, props)}
+          {inputLabel(row.labels, `Ligne ${index + 1}`, props)}
           <select
             name={field}
             value={answers.get(field) ?? ""}
