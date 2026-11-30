@@ -11,7 +11,7 @@ import {
   publishStudy,
   saveStudy,
 } from "./api.ts";
-import { publicMediaPath, publicStudyHash } from "./publication-links.ts";
+import { publicMediaPath } from "./publication-links.ts";
 import { createDefinition, createQuestion } from "./model.ts";
 
 test("test_save_should_explain_oversized_payload_rejections_even_without_json", async (context) => {
@@ -177,8 +177,6 @@ test("test_public_visit_should_request_its_pinned_revision_and_never_fall_back_t
     "/api/studies/s1/revisions/1",
     "/api/studies/s1/revisions/3",
   ]);
-  assert.equal(publicStudyHash("s1"), "#/studies/s1");
-  assert.equal(publicStudyHash("s1", 1), "#/studies/s1/revisions/1");
   assert.equal(publicMediaPath("s1", 1), "/api/studies/s1/revisions/1/media");
 });
 

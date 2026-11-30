@@ -1,21 +1,21 @@
 import { useLayoutEffect, useState } from "preact/hooks";
 import { createNavigation, type Navigation } from "./controller.ts";
 
-export function useHashRoute(): { route: string; navigation: Navigation } {
+export function usePageUrl(): { url: string; navigation: Navigation } {
   const [navigation] = useState(() =>
     createNavigation({
       readUrl: () => window.location.href,
       replaceUrl: (url) => window.history.replaceState(window.history.state, "", url),
     }),
   );
-  const [route, setRoute] = useState(navigation.route);
+  const [url, setUrl] = useState(navigation.url);
   useLayoutEffect(() => {
-    function handleRoute(event: HashChangeEvent): void {
+    function handleFragmentChange(event: HashChangeEvent): void {
       const next = navigation.change(event.newURL);
-      if (next !== null) setRoute(next);
+      if (next !== null) setUrl(next);
     }
-    window.addEventListener("hashchange", handleRoute);
-    return () => window.removeEventListener("hashchange", handleRoute);
+    window.addEventListener("hashchange", handleFragmentChange);
+    return () => window.removeEventListener("hashchange", handleFragmentChange);
   }, [navigation]);
-  return { route, navigation };
+  return { url, navigation };
 }

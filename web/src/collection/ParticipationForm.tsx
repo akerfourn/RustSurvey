@@ -2,7 +2,8 @@ import { useMemo, useState } from "preact/hooks";
 import { toViewer } from "../authoring/model.ts";
 import { StudyViewer } from "../components/StudyViewer.tsx";
 import { ViewerBoundary } from "../components/ViewerBoundary.tsx";
-import { resumeFragment, type Participation } from "./api.ts";
+import { resumePath } from "../navigation/paths.ts";
+import type { Participation } from "./api.ts";
 import type { SavedDraft, ViewerDraft } from "./types.ts";
 import { useResponseWriter } from "./useResponseWriter.ts";
 
@@ -87,7 +88,8 @@ export function ParticipationForm({ initial, token, invitationToken, onReload }:
     groupId = null;
     pageId = undefined;
   }
-  const resume = `${window.location.origin}${window.location.pathname}${resumeFragment(stored.id, token, invitationToken)}`;
+  const resume = new URL(resumePath(stored.id, token, invitationToken), window.location.origin)
+    .href;
   return (
     <div>
       <section className="panel">

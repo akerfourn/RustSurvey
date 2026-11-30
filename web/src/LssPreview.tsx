@@ -77,7 +77,7 @@ export function LssPreview() {
   return (
     <>
       <header className="site-header">
-        <a className="brand" href="#/">
+        <a className="brand" href="/">
           RustSurvey<span className="version-tag">Aperçu local</span>
         </a>
         <span className="target-label">LimeSurvey 6.5.14 · Schéma 623</span>

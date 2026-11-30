@@ -230,14 +230,6 @@ export async function saveParticipation(
     warnings,
   };
 }
-export function resumeFragment(id: string, token: string, invitationToken?: string): string {
-  let fragment = `#/responses/${encodeURIComponent(id)}/${encodeURIComponent(token)}`;
-  if (invitationToken !== undefined) fragment += `/invite/${encodeURIComponent(invitationToken)}`;
-  return fragment;
-}
-export function invitationFragment(runId: string, token: string): string {
-  return `#/runs/${encodeURIComponent(runId)}/invite/${encodeURIComponent(token)}`;
-}
 export function credentials(): { id: string; token: string } {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   const token = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");

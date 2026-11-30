@@ -8,10 +8,17 @@ serveur API seul utilisé avec Vite en développement. Une valeur explicite
 invalide arrête le démarrage avant l'ouverture de la base.
 
 Le serveur charge `index.html` et les ressources reconnues de `assets/` dans un
-instantané partagé. Aucune route HTTP n'ouvre un fichier. Seuls `/`,
-`/index.html` et les clés précises chargées existent ; les autres chemins
-retournent 404, y compris les API inconnues. Les routes API gardent leurs
-contrôles d'accès et leurs propres corps de réponse.
+instantané partagé. Aucune route HTTP n'ouvre un fichier. Il sert la même page
+HTML sur les chemins reconnus de l'interface, dont `/admin`, `/import`,
+`/studies/{id}`, `/runs/{id}` et `/responses`. Les autres chemins retournent 404
+hors des ressources chargées et des routes API. Les API gardent leurs contrôles
+d'accès et leurs propres corps de réponse.
+
+Les liens entre pages font une navigation HTTP ordinaire. L'invitation conserve
+son jeton dans le fragment de `/runs/{id}#invite/{jeton}`. La reprise utilise
+`/responses#{id}/{jeton}` et garde l'identifiant de participation dans le
+fragment. Le client reconnaît les anciens liens à fragment et ouvre la nouvelle
+URL correspondante en conservant les paramètres de requête.
 
 ## Limites et sécurité
 

@@ -9,7 +9,7 @@ gérées. Zéro blocage détecté ne certifie pas l’équivalence d’un formul
 ## Essayer le parcours
 
 Démarrer le backend et Vite avec les commandes du [README](../README.md), puis
-ouvrir **Essayer un LSS** (`#/import`). Le bouton **Essayer l’exemple**
+ouvrir **Essayer un LSS** (`/import`). Le bouton **Essayer l’exemple**
 télécharge un LSS synthétique et utilise le même endpoint d’analyse que l’upload
 d’un fichier local.
 
@@ -269,5 +269,5 @@ développement, le contrôle visuel et les interactions DOM restent à vérifier
 La [collecte native](collection.md) réutilise ce viewer sur un profil de 17
 types. Les campagnes ont leurs propres liens, la validation Rust et les API de
 sauvegarde/reprise. L’inspection LSS, l’aperçu d’administration et les liens
-`#/studies/...` restent locaux. Leur validation ne remplace aucun contrôle
+`/studies/...` restent locaux. Leur validation ne remplace aucun contrôle
 serveur.

@@ -114,6 +114,28 @@ async fn test_web_build_should_serve_the_same_immutable_bytes_with_head_and_cond
 }
 
 #[tokio::test]
+async fn test_web_build_should_serve_application_pages_at_direct_urls() {
+    let directory = build();
+    let router = WebAssets::load(directory.path()).await.unwrap().routes();
+    let id = "00000000-0000-4000-8000-000000000001";
+    for path in [
+        "/import".into(),
+        "/admin".into(),
+        "/admin/new".into(),
+        "/responses".into(),
+        format!("/admin/edit/{id}"),
+        format!("/studies/{id}"),
+        format!("/studies/{id}/revisions/2"),
+        format!("/runs/{id}?utm_source=pilot"),
+    ] {
+        let response = call(&router, "GET", &path, None).await;
+        assert_eq!(response.status(), StatusCode::OK, "{path}");
+        assert_eq!(response.headers()["referrer-policy"], "no-referrer");
+        assert_eq!(to_bytes(response.into_body(), 1024).await.unwrap(), HTML);
+    }
+}
+
+#[tokio::test]
 async fn test_web_build_should_never_serve_private_files_source_maps_or_traversal_paths() {
     let directory = build();
     fs::write(directory.path().join(".env"), b"private marker").unwrap();
@@ -132,6 +154,11 @@ async fn test_web_build_should_never_serve_private_files_source_maps_or_traversa
         "/assets/%2F..%2F.env",
         "/assets/app-12345678.js.map",
         "/api/missing",
+        "/runs/not-a-uuid",
+        "/runs/00000000-0000-4000-8000-000000000001/extra",
+        "/studies/00000000-0000-4000-8000-000000000001/revisions/0",
+        "/responses/00000000-0000-4000-8000-000000000001",
+        "/unrecognized",
     ] {
         let response = call(&router, "GET", path, None).await;
         assert_eq!(response.status(), StatusCode::NOT_FOUND, "{path}");

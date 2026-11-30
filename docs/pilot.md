@@ -84,6 +84,19 @@ même réponse**, puis créer un lien limité à une utilisation. Les invitation
 sont distribuées manuellement dans ce pilote. Les liens privés restent des
 droits d'accès : ne pas les partager avec d'autres personnes.
 
+## Adresses et suivi des ouvertures
+
+Le lien de campagne utilise `/runs/{id}`. Un accès direct ou un clic depuis
+l'interface charge cette page auprès du serveur. Les journaux HTTP du frontal
+peuvent donc compter les ouvertures par campagne, y compris sur invitation. Les
+démarrages de participation et les réponses soumises se consultent dans
+l'administration. Plusieurs ouvertures peuvent correspondre à la même personne.
+
+Les invitations et reprises placent leurs jetons après `#`. Le navigateur
+n'envoie pas le fragment dans la requête de page. La reprise charge le seul
+chemin `/responses`. Les anciens liens continuent de fonctionner et ouvrent le
+nouveau chemin quand le client se charge.
+
 ## Données et hébergement
 
 Le paquet local conserve SQLite et les objets dans `.data/`. Une sauvegarde
@@ -123,6 +136,8 @@ LSS/VV et préparation LSR. `manifest.json` contient les empreintes des fichiers
 la plateforme, la révision Git et l'état des modifications locales. Il ne
 constitue pas une signature de distribution.
 
-La recette HTTP est automatisée ; le contrôle visuel et les clics dans un
-navigateur restent à réaliser. Les tests locaux n'établissent pas une
-compatibilité générale ni une aptitude de toutes les enquêtes à la production.
+La recette HTTP est automatisée. Un essai Chromium avec un proxy local a vérifié
+l'ouverture directe, les anciens liens et la protection avant de quitter une
+saisie. La recette visuelle complète du pilote reste à faire. Les tests locaux
+n'établissent pas une compatibilité générale ni une aptitude de toutes les
+enquêtes à la production.

@@ -4,14 +4,10 @@ export interface NavigationLocation {
 }
 
 export interface Navigation {
-  route: () => string;
+  url: () => string;
   change: (url: string) => string | null;
   protect: (allow: () => boolean) => () => void;
-  replaceHash: (expected: string, replacement: string) => boolean;
-}
-
-function hash(url: string): string {
-  return new URL(url).hash || "#/";
+  replacePath: (expected: string, replacement: string) => boolean;
 }
 
 export function createNavigation(location: NavigationLocation): Navigation {
@@ -27,7 +23,7 @@ export function createNavigation(location: NavigationLocation): Navigation {
       }
     }
     acceptedUrl = url;
-    return hash(acceptedUrl);
+    return acceptedUrl;
   }
   function protect(allow: () => boolean): () => void {
     guards.add(allow);
@@ -35,14 +31,14 @@ export function createNavigation(location: NavigationLocation): Navigation {
       guards.delete(allow);
     };
   }
-  function replaceHash(expected: string, replacement: string): boolean {
+  function replacePath(expected: string, replacement: string): boolean {
     if (location.readUrl() !== acceptedUrl) return false;
-    if (hash(acceptedUrl) !== expected && hash(acceptedUrl) !== replacement) return false;
     const url = new URL(acceptedUrl);
-    url.hash = replacement;
+    if (url.pathname !== expected && url.pathname !== replacement) return false;
+    url.pathname = replacement;
     location.replaceUrl(url.href);
     acceptedUrl = url.href;
     return true;
   }
-  return { route: () => hash(acceptedUrl), change, protect, replaceHash };
+  return { url: () => acceptedUrl, change, protect, replacePath };
 }

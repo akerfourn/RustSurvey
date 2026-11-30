@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { message } from "../authoring/api.ts";
-import { credentials, getRun, resumeFragment, startParticipation, type RunEntry } from "./api.ts";
+import { resumePath } from "../navigation/paths.ts";
+import { credentials, getRun, startParticipation, type RunEntry } from "./api.ts";
 
 export function RunStart({
   id,
@@ -39,6 +40,7 @@ export function RunStart({
   }, [id, invitationToken]);
   async function begin(): Promise<void> {
     if (loaded === null || busy) return;
+    const address = window.location.href;
     const controller = new AbortController();
     writing.current = controller;
     setBusy(true);
@@ -62,8 +64,10 @@ export function RunStart({
         grant,
       );
       if (policy.mode === "invitation" && policy.persistence) grant = undefined;
-      if (!controller.signal.aborted)
-        window.location.hash = resumeFragment(started.id, participant.token, grant);
+      if (!controller.signal.aborted && window.location.href === address) {
+        identity.current = null;
+        window.location.assign(resumePath(started.id, participant.token, grant));
+      }
     } catch (cause) {
       if (!controller.signal.aborted) setError(message(cause));
     } finally {

@@ -1,4 +1,5 @@
 use super::WebAssets;
+use super::pages::is_page_path;
 use axum::{
     body::Body,
     extract::State,
@@ -15,7 +16,7 @@ pub(super) async fn serve(
     headers: HeaderMap,
 ) -> Response {
     let path = match uri.path() {
-        "/" => "/index.html",
+        path if is_page_path(path) => "/index.html",
         path => path,
     };
     let Some(asset) = assets.files.get(path) else {

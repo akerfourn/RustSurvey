@@ -47,8 +47,7 @@ export function EditorScreen({ id, session, onSession }: EditorScreenProps) {
     setPreview(!preview);
   }
   function handleBack(): void {
-    if (!editor.dirty || window.confirm("Quitter sans enregistrer les modifications ?"))
-      window.location.hash = "/admin";
+    window.location.assign("/admin");
   }
   function handleLogin(updated: Session): void {
     onSession(updated);

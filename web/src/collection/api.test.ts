@@ -6,8 +6,6 @@ import {
   getParticipation,
   createRun,
   createImportedRun,
-  invitationFragment,
-  resumeFragment,
   saveParticipation,
   startParticipation,
   type SaveCommand,
@@ -179,7 +177,6 @@ test("test_start_and_resume_should_keep_the_secret_in_authorization_and_out_of_h
       assert.equal(new Headers(call.options.headers).get("Authorization"), `Bearer ${token}`);
       assert.equal(call.options.cache, "no-store");
     }
-    assert.equal(resumeFragment(id, token), `#/responses/${id}/${token}`);
   } finally {
     globalThis.fetch = original;
   }
@@ -303,11 +300,6 @@ test("test_invited_participation_should_keep_both_secrets_out_of_http_urls_and_r
         assert.ok(!String(call.options.body).includes(secret));
       }
     }
-    assert.equal(
-      resumeFragment(id, token, invitation),
-      `#/responses/${id}/${token}/invite/${invitation}`,
-    );
-    assert.equal(invitationFragment(runId, invitation), `#/runs/${runId}/invite/${invitation}`);
   } finally {
     globalThis.fetch = original;
   }

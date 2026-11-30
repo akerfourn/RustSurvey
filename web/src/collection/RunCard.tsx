@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { ApiError, message } from "../authoring/api.ts";
+import { runPath } from "../navigation/paths.ts";
 import { closeRun, listResponses, type ResponseSummary, type Run } from "./api.ts";
 import { Invitations } from "./Invitations.tsx";
 import { policyLabel } from "./PolicyControl.tsx";
@@ -143,7 +144,7 @@ export function RunCard({ run, csrf, onChange, onExpired }: RunCardProps) {
       <p>{policyLabel(run.participationPolicy)}</p>
       <p>{navigationLabel(run.navigation)}</p>
       <p>
-        <a href={`#/runs/${run.id}`} target="_blank" rel="noreferrer">
+        <a href={runPath(run.id)} target="_blank" rel="noreferrer">
           {participationLink}
         </a>
       </p>

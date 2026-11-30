@@ -47,7 +47,7 @@ Le XML original est conservé séparément en SQL et téléchargé uniquement ap
 authentification. Il reste identique après les modifications de conditions. Ce
 téléchargement ne constitue pas un réexport de la définition modifiée. Un second
 lien exporte les conditions de la révision enregistrée dans le LSS. Le parcours
-`#/import` reste une inspection temporaire, sans enregistrement.
+`/import` reste une inspection temporaire, sans enregistrement.
 
 ## Importer et modifier des conditions
 
@@ -249,7 +249,7 @@ respectés ; voir le [stockage local](local-storage.md).
 `DATABASE_URL=sqlite::memory:` fournit le même schéma en mémoire, avec une seule
 connexion, mais perd tout à l’arrêt. Les migrations sont automatiques.
 
-La page `#/admin` vérifie la session puis affiche la connexion ou le catalogue
+La page `/admin` vérifie la session puis affiche la connexion ou le catalogue
 d’administration. Il n’y a ni inscription publique, ni rôles, ni écran de
 réinitialisation du mot de passe dans cet incrément.
 

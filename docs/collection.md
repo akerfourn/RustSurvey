@@ -6,8 +6,8 @@ Une campagne native fige une révision enregistrée du questionnaire. Elle accep
 des participations sans compte, avec sauvegarde SQL, reprise privée et
 soumission. Les [règles de participation](participation.md) permettent de
 limiter les envois par navigateur ou invitation et d’autoriser certaines
-corrections. L’éditeur et les liens `#/studies/...` restent des aperçus locaux ;
-seule une campagne `#/runs/...` collecte des réponses.
+corrections. L’éditeur et les liens `/studies/...` restent des aperçus locaux.
+Une campagne `/runs/...` collecte les réponses en SQL.
 
 Les campagnes créées par l'interface utilisent `native-pages-v1`, ou
 `native-defaults-v1` lorsqu'elles contiennent des défauts. Elles couvrent les 28
@@ -146,13 +146,13 @@ acquittée sans créer un nouveau brouillon. Les délais réseau restent bornés
 vingt secondes côté client. Un conflit ou un droit révoqué exige un rechargement
 explicite, sans écrasement automatique de la saisie locale.
 
-Les liens internes et l'historique du navigateur demandent confirmation avant de
-quitter une saisie non confirmée. Refuser conserve le formulaire et son URL
-privée. Le rechargement et la fermeture utilisent l'avertissement natif du
-navigateur. Ces délais supposent un onglet actif et aucun envoi déjà en cours ;
-un arrêt brutal avant confirmation peut encore perdre les dernières frappes.
-Aucune copie de réponses ou de secrets n'est ajoutée dans un stockage navigateur
-persistant. Le contrôle visuel des dialogues reste à réaliser.
+Quitter ou recharger la page avec une saisie non confirmée déclenche
+l'avertissement natif du navigateur. Les changements de participation dans le
+même document utilisent une confirmation de l'interface. Refuser conserve le
+formulaire et son URL privée. Les délais de sauvegarde supposent un onglet actif
+et aucun envoi déjà en cours. Un arrêt brutal avant confirmation peut encore
+perdre les dernières frappes. Aucune copie de réponses ou de secrets n'est
+ajoutée dans un stockage navigateur persistant.
 
 ## Droits de reprise
 
@@ -162,14 +162,13 @@ HTTP ou une chaîne de requête. SQL conserve seulement son empreinte SHA-256.
 Chaque lecture et écriture vérifie ce droit ; le compte administrateur n’est pas
 un droit de reprise participant.
 
-Le lien privé place le secret dans le fragment `#/responses/...`, qui n’est pas
-envoyé au serveur HTTP. Le navigateur et les favoris peuvent conserver ce lien :
-son détenteur peut lire la participation. Aucun secret n’est ajouté à
-`localStorage`. Perdre le lien empêche de retrouver soi-même la participation ;
-il n’existe pas encore de récupération. La révocation d’une invitation avec
-reprise bloque aussi ce droit lié ; le droit distinct de lire une réponse
-indépendante n’est pas révoqué dans cet incrément. HTTPS reste requis hors du
-développement local.
+Le lien privé `/responses#{id}/{jeton}` place l'identifiant de participation et
+le secret dans le fragment, absent de la requête HTTP de la page. Le navigateur
+et les favoris peuvent conserver ce lien. Son détenteur peut lire la
+participation. Aucun secret n’est ajouté à `localStorage`. La reprise de la
+participation exige de conserver ce lien. La révocation d’une invitation avec
+reprise bloque aussi ce droit lié. Le droit distinct de lire une réponse
+indépendante reste valide. HTTPS reste requis hors du développement local.
 
 Les écritures exigent aussi l’en-tête de client habituel. Les invitations et le
 cookie facultatif sont décrits dans [leur périmètre](participation.md). Aucun

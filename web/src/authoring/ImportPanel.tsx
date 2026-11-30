@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { TargetedEvent } from "preact";
+import { editStudyPath } from "../navigation/paths.ts";
 import { ApiError, importLss, importDefinition, message } from "./api.ts";
 interface Props {
   csrf: string;
@@ -26,7 +27,7 @@ export function ImportPanel({ csrf, onExpired, format = "lss" }: Props) {
       let study;
       if (format === "native") study = await importDefinition(file, csrf, request.signal);
       else study = await importLss(file, csrf, request.signal);
-      if (!request.signal.aborted) window.location.hash = `/admin/edit/${study.id}`;
+      if (!request.signal.aborted) window.location.assign(editStudyPath(study.id));
     } catch (cause) {
       if (request.signal.aborted) return;
       setError(message(cause));

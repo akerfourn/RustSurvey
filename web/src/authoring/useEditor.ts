@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { editStudyPath } from "../navigation/paths.ts";
 import { ApiError, getStudy, message, publishStudy, saveStudy } from "./api.ts";
 import {
   createDefinition,
@@ -16,7 +17,8 @@ export function useEditor(id: string | null, csrf: string | null) {
   const [ready, setReady] = useState(id === null);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
-  const [dirty, setDirty] = useState(false);
+  const [dirty, setDirtyState] = useState(false);
+  const pendingEdits = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [issues, setIssues] = useState<ValidationIssue[]>([]);
   const [needsLogin, setNeedsLogin] = useState(false);
@@ -49,11 +51,15 @@ export function useEditor(id: string | null, csrf: string | null) {
   useEffect(() => {
     if (!dirty) return;
     function handleUnload(event: BeforeUnloadEvent): void {
-      event.preventDefault();
+      if (pendingEdits.current) event.preventDefault();
     }
     window.addEventListener("beforeunload", handleUnload);
     return () => window.removeEventListener("beforeunload", handleUnload);
   }, [dirty]);
+  function setDirty(value: boolean): void {
+    pendingEdits.current = value;
+    setDirtyState(value);
+  }
   function change(updated: Definition): void {
     setDefinition(updated);
     setDirty(true);
@@ -83,7 +89,7 @@ export function useEditor(id: string | null, csrf: string | null) {
       const study = await saveStudy(id, revision, definition, csrf, controller.signal);
       if (controller.signal.aborted) return;
       acceptSaved(study);
-      if (id === null) window.location.hash = `/admin/edit/${study.id}`;
+      if (id === null) window.location.assign(editStudyPath(study.id));
     } catch (cause) {
       if (controller.signal.aborted) return;
       setError(message(cause));

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { editStudyPath, publicStudyPath } from "../navigation/paths.ts";
 import { listStudies, message } from "./api.ts";
 import type { StudySummary } from "./model.ts";
 
@@ -42,7 +43,7 @@ export function Catalogue({ administrator = false }: CatalogueProps) {
   if (administrator) {
     title = "Mes questionnaires";
     create = (
-      <a className="button-link" href="#/admin/new">
+      <a className="button-link" href="/admin/new">
         Créer un questionnaire
       </a>
     );
@@ -63,7 +64,7 @@ export function Catalogue({ administrator = false }: CatalogueProps) {
           let open = null;
           if (study.publishedRevision !== null) {
             open = (
-              <a className="button-link secondary" href={`#/studies/${study.id}`}>
+              <a className="button-link secondary" href={publicStudyPath(study.id)}>
                 Ouvrir
               </a>
             );
@@ -78,7 +79,7 @@ export function Catalogue({ administrator = false }: CatalogueProps) {
           let edit = null;
           if (administrator)
             edit = (
-              <a className="button-link secondary" href={`#/admin/edit/${study.id}`}>
+              <a className="button-link secondary" href={editStudyPath(study.id)}>
                 Modifier
               </a>
             );

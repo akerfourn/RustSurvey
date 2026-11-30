@@ -1,4 +1,4 @@
-import { publicStudyHash } from "./publication-links.ts";
+import { publicStudyPath } from "../navigation/paths.ts";
 
 interface Props {
   id: string | null;
@@ -27,7 +27,7 @@ export function PublicationPanel({
     link = (
       <a
         className="button-link secondary"
-        href={publicStudyHash(id)}
+        href={publicStudyPath(id)}
         target="_blank"
         rel="noreferrer"
       >

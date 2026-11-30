@@ -1,6 +1,7 @@
 import { useState } from "preact/hooks";
 import { ApiError, message } from "../authoring/api.ts";
-import { credentials, invitationFragment, type Run } from "./api.ts";
+import { invitationPath } from "../navigation/paths.ts";
+import { credentials, type Run } from "./api.ts";
 import { createInvitation, type InvitationCommand } from "./invitations-api.ts";
 import { invitationLimits, type InvitationFields } from "./invitation-limits.ts";
 
@@ -44,9 +45,7 @@ export function InvitationCreation({ run, csrf, onCreated, onExpired }: Invitati
         setPending(command);
       }
       await createInvitation(run.id, command, csrf);
-      setLink(
-        `${window.location.origin}${window.location.pathname}${invitationFragment(run.id, command.token)}`,
-      );
+      setLink(new URL(invitationPath(run.id, command.token), window.location.origin).href);
       setPending(null);
       onCreated();
     } catch (cause) {

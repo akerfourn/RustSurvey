@@ -1,5 +1,6 @@
 //! A bounded public build, loaded once; HTTP paths never become filesystem paths.
 mod assets;
+mod pages;
 mod response;
 
 use crate::settings::Settings;

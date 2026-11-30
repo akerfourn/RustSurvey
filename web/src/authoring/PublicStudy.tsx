@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from "preact/hooks";
 import { NavigationContext } from "../navigation/context.ts";
 import { getPublicStudy, message } from "./api.ts";
-import { publicStudyHash } from "./publication-links.ts";
+import { publicStudyPath } from "../navigation/paths.ts";
 import { toViewer, type StoredStudy } from "./model.ts";
 import { StudyViewer } from "../components/StudyViewer.tsx";
 import { ViewerBoundary } from "../components/ViewerBoundary.tsx";
@@ -20,7 +20,7 @@ export function PublicStudy({ id, revision }: { id: string; revision: number | n
         if (controller.signal.aborted) return;
         setStored(study);
         if (revision === null) {
-          navigation?.replaceHash(publicStudyHash(id), publicStudyHash(id, study.revision));
+          navigation?.replacePath(publicStudyPath(id), publicStudyPath(id, study.revision));
         }
       } catch (cause) {
         if (!controller.signal.aborted) setError(message(cause));
@@ -59,7 +59,7 @@ export function PublicStudy({ id, revision }: { id: string; revision: number | n
     );
   return (
     <div>
-      <a className="back-link" href="#/">
+      <a className="back-link" href="/">
         Retour aux questionnaires
       </a>
       {content}

@@ -78,10 +78,11 @@ une seconde fois.
 ## Reprise, secrets et confidentialité
 
 Le secret d’invitation contient 256 bits aléatoires. SQL ne garde que son
-empreinte SHA-256. Le lien utilise un fragment `#/runs/.../invite/...`, absent
-des requêtes HTTP ; l’API le reçoit dans `X-Participation-Token`. Aucun secret
-n’est enregistré dans `localStorage`, les métadonnées de liste ou un export de
-réponses. HTTPS reste nécessaire hors développement local.
+empreinte SHA-256. Le lien `/runs/{id}#invite/{jeton}` place le jeton dans le
+fragment, absent de la requête de page. L’API le reçoit dans
+`X-Participation-Token`. Aucun secret n’est enregistré dans `localStorage`, les
+métadonnées de liste ou un export de réponses. HTTPS reste nécessaire hors
+développement local.
 
 **Réponses indépendantes** : aucune clé SQL ne relie invitation et réponse. Un
 second secret protège chaque réponse. Le lien privé de reprise contient les deux

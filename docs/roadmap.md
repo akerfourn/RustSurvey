@@ -29,7 +29,7 @@ doit être réintroduit.
 | Structure LSS | Import, original privé, pertinences réexportables et export des créations natives       | Fidélité limitée au profil représentable et aux cas de référence                         |
 | Formulaires   | Défauts v4, exclusivités, filtres, calculs et profil importé qualifié                   | Anciennes conditions, autres options et interactions à compléter                         |
 | Médias        | Port objet SQL, fichiers, mémoire et S3 indexé ; images natives                         | Médias importés et fichiers participants absents de la collecte                          |
-| Livraison     | Client servi par Rust, paquet pilote, recette HTTP et guides                            | Recette navigateur, déploiement cible et restauration à vérifier                         |
+| Livraison     | Client servi par Rust, URL directes, paquet pilote, recette HTTP et guides              | Recette navigateur, déploiement cible et restauration à vérifier                         |
 
 Les périmètres [éditeur](authoring.md), [viewer](viewer.md),
 [collecte](collection.md), [participation](participation.md) et
