@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = configure ]; then
+    adduser --quiet --system --group --home /var/lib/rustsurvey \
+        --no-create-home --shell /usr/sbin/nologin rustsurvey
+    install -d -o rustsurvey -g rustsurvey -m 0750 /var/lib/rustsurvey
+
+    chgrp rustsurvey /etc/rustsurvey
+    chmod 0750 /etc/rustsurvey
+    if [ -f /etc/rustsurvey/.env ]; then
+        chgrp rustsurvey /etc/rustsurvey/.env
+        chmod 0640 /etc/rustsurvey/.env
+    fi
+fi
+
+#DEBHELPER#

@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+
+if [[ "$#" -lt 1 || "$#" -gt 2 || "$1" != create || ! -t 0 ]]; then
+  printf 'Usage interactif : sudo rustsurvey-admin create [identifiant]\n' >&2
+  exit 1
+fi
+if [[ "$EUID" -ne 0 ]]; then
+  printf 'Exécuter cette commande avec sudo.\n' >&2
+  exit 1
+fi
+shift
+
+cd /etc/rustsurvey
+umask 077
+IFS= read -rs -p 'Mot de passe administrateur : ' password
+printf '\n' >&2
+IFS= read -rs -p 'Confirmer le mot de passe : ' confirmation
+printf '\n' >&2
+if [[ "$password" != "$confirmation" ]]; then
+  printf 'Les mots de passe diffèrent.\n' >&2
+  exit 1
+fi
+printf '%s\n' "$password" | runuser -u rustsurvey -- \
+  env -i /usr/bin/rustsurvey-server admin create "$@"

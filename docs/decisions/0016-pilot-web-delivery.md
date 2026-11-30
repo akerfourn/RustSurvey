@@ -73,6 +73,20 @@ réessais, redémarrages et échanges. Le manifeste n'est écrit qu'après réus
 il porte les empreintes des fichiers, la plateforme et l'état Git. Ce n'est pas
 une signature de distribution ni un paquet universel pour tous les systèmes.
 
+Sur Ubuntu 24.04 amd64, `npm run package:deb` assemble les fichiers vérifiés
+avec debhelper et dépose le `.deb` dans `dist/`. La construction déduit les
+dépendances ELF du binaire testé. Les scripts standard de systemd gèrent
+l’activation, le démarrage et les mises à jour. Ils respectent la politique de
+démarrage des services de la machine.
+[Documentation Ubuntu de deb-systemd-invoke](https://manpages.ubuntu.com/manpages/noble/man1/deb-systemd-invoke.1p.html).
+
+Le service et la commande du premier compte utilisent le même compte système et
+le fichier de configuration géré par dpkg dans `/etc/rustsurvey/`. Systemd
+autorise les écritures dans `/var/lib/rustsurvey/`, qui héberge SQLite et les
+objets locaux. Les ressources web installées dans `/usr/share/rustsurvey/` sont
+en lecture seule pour le service. La sauvegarde préserve les données et la
+configuration séparément du paquet.
+
 Les tests isolés contrôlent en plus limites de taille, build incomplet, fichier
 modifié après chargement, méthodes interdites, traversées et absence de données
 privées. Le contrôle visuel du navigateur et la qualification de l'hébergeur

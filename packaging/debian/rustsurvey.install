@@ -1,0 +1,6 @@
+debian/rustsurvey-admin usr/sbin
+docs/pilot.md usr/share/doc/rustsurvey
+pilot/examples usr/share/doc/rustsurvey
+pilot/manifest.json usr/share/doc/rustsurvey
+pilot/rustsurvey-server usr/bin
+pilot/web usr/share/rustsurvey

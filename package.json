@@ -28,6 +28,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
+    "package:deb": "node scripts/package-deb.mjs",
     "package:pilot": "node scripts/package-pilot.mjs",
     "test": "npm test --workspace web",
     "test:databases": "node scripts/test-databases.mjs",

@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+# The pilot binary has already been built and tested.
+override_dh_dwz:
+override_dh_strip:
+
+override_dh_compress:
+	dh_compress -X.json
+
+execute_after_dh_fixperms:
+	install -d -m 0750 debian/rustsurvey/etc/rustsurvey
+	install -m 0640 debian/rustsurvey.env debian/rustsurvey/etc/rustsurvey/.env

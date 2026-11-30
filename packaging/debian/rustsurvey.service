@@ -1,0 +1,22 @@
+[Unit]
+Description=RustSurvey questionnaire server
+After=network.target
+
+[Service]
+Type=exec
+User=rustsurvey
+Group=rustsurvey
+WorkingDirectory=/etc/rustsurvey
+ExecStart=/usr/bin/rustsurvey-server
+StateDirectory=rustsurvey
+StateDirectoryMode=0750
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=multi-user.target

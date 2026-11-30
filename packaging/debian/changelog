@@ -1,0 +1,5 @@
+rustsurvey (0.1.0-1) noble; urgency=medium
+
+  * Install the RustSurvey pilot and enable its systemd service.
+
+ -- RustSurvey <packaging@rustsurvey.invalid>  Mon, 30 Nov 2026 00:00:00 +0000

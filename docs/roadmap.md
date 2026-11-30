@@ -29,7 +29,7 @@ doit être réintroduit.
 | Structure LSS | Import, original privé, pertinences réexportables et export des créations natives       | Fidélité limitée au profil représentable et aux cas de référence                         |
 | Formulaires   | Défauts v4, exclusivités, filtres, calculs et profil importé qualifié                   | Anciennes conditions, autres options et interactions à compléter                         |
 | Médias        | Port objet SQL, fichiers, mémoire et S3 indexé ; images natives                         | Médias importés et fichiers participants absents de la collecte                          |
-| Livraison     | Client servi par Rust, paquet pilote, SQLite au démarrage et CLI du premier compte      | Déploiement et restauration sur la cible à vérifier                                      |
+| Livraison     | `.deb` Ubuntu 24.04 amd64, service systemd, SQLite et CLI du premier compte             | Déploiement et restauration sur l’hébergement à vérifier                                 |
 
 Les périmètres [éditeur](authoring.md), [viewer](viewer.md),
 [collecte](collection.md), [participation](participation.md) et
@@ -85,7 +85,7 @@ calendrier.
 
 ### Lot 0 — Recette du pilote
 
-- [ ] Construire et exécuter le paquet sur la plateforme choisie, en suivant le
+- [x] Construire et exécuter le paquet sur la plateforme choisie, en suivant le
       [guide](pilot.md), sur des données synthétiques.
 - [ ] Créer un questionnaire avec obligatoire, condition et calcul ; enregistrer
       un brouillon, publier et vérifier l’aperçu.
@@ -231,10 +231,14 @@ les adaptateurs partagent leur contrat. S3 ne requiert pas de disque persistant.
 
 ### Lot 8 — Déploiement et restauration
 
-Le frontend statique servi par Rust et la commande de paquet pilote existent.
-Les scripts de tests SQL, S3 et HTTP utilisent des environnements jetables.
+Le `.deb` Ubuntu 24.04 amd64 est livré dans `dist/` avec le client et le binaire
+du pilote. Le [guide](pilot.md#installer-le-service-sur-ubuntu-server-2404)
+décrit son service, sa configuration et ses données. Les tests SQL, S3 et HTTP
+utilisent des environnements jetables.
 
-- [ ] Vérifier le paquet et ses migrations sur la plateforme cible.
+- [x] Vérifier l’installation APT, le démarrage, SQLite, le premier compte et la
+      conservation des données lors de la mise à jour du paquet et de sa
+      suppression, en VM Ubuntu 24.04.5 amd64.
 - [ ] Vérifier HTTPS, base gérée et fournisseur S3 réellement retenus.
 - [ ] Tester sauvegarde/restauration et montée de version avec réponses
       synthétiques, anciennes révisions et ressources.

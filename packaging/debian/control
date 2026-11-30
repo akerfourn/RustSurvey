@@ -1,0 +1,15 @@
+Source: rustsurvey
+Section: web
+Priority: optional
+Maintainer: RustSurvey <packaging@rustsurvey.invalid>
+Build-Depends: debhelper-compat (= 13)
+Rules-Requires-Root: no
+Standards-Version: 4.6.2
+
+Package: rustsurvey
+Architecture: amd64
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${shlibs:Depends}, ${misc:Depends}, adduser, systemd
+Description: lightweight questionnaire server
+ RustSurvey serves the web interface, survey editor and response collection
+ from one Rust process. The default service uses a local SQLite database.

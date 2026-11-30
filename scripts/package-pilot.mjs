@@ -1,20 +1,10 @@
 import { spawn } from "node:child_process";
-import { createHash } from "node:crypto";
-import { createReadStream } from "node:fs";
-import {
-  chmod,
-  copyFile,
-  cp,
-  mkdir,
-  mkdtemp,
-  readFile,
-  readdir,
-  writeFile,
-} from "node:fs/promises";
+import { chmod, copyFile, cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { arch, platform } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cargoEnvironment } from "./cargo-environment.mjs";
+import { fileHashes } from "./pilot-files.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const target = resolve(root, process.env.CARGO_TARGET_DIR ?? "target");
@@ -56,23 +46,6 @@ function run(command, args, { visible = true, env = environment } = {}) {
     });
   });
 }
-async function sha256(path) {
-  const hash = createHash("sha256");
-  for await (const chunk of createReadStream(path)) hash.update(chunk);
-  return hash.digest("hex");
-}
-async function fileHashes(directory, prefix = "") {
-  const files = {};
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const path = join(directory, entry.name);
-    const name = `${prefix}${entry.name}`;
-    if (entry.isDirectory()) Object.assign(files, await fileHashes(path, `${name}/`));
-    else if (entry.isFile()) files[name] = await sha256(path);
-    else throw new Error("Pilot packages may contain only regular files and directories.");
-  }
-  return files;
-}
-
 console.log("Building the pilot client and release server with all three SQL drivers.");
 await run(process.execPath, [npm, "run", "build"]);
 await run("cargo", ["build", "-p", "rustsurvey-server", "--release", "--all-features", "--locked"]);

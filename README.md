@@ -9,10 +9,10 @@ responsable des autorisations, de la validation et de la persistance.
 
 Le cycle actuel vise une **version pilote** sur les fonctions déjà couvertes.
 `npm run package:pilot` prépare un paquet natif avec client web, exemples et
-guide, puis vérifie ses parcours HTTP sur des données temporaires. Son exécution
-ne demande ni Rust ni Node. Voir le [démarrage du pilote](docs/pilot.md). La
-parité complète et la migration des anciennes participations restent des
-chantiers ultérieurs.
+guide, puis vérifie ses parcours HTTP sur des données temporaires. Sur Ubuntu
+Server 24.04 amd64, le `.deb` est livré dans `dist/` avec un service systemd et
+SQLite. Voir le [guide d’installation](docs/pilot.md). La parité complète et la
+migration des anciennes participations restent des chantiers ultérieurs.
 
 **Éditeur de questionnaires avec stockage SQL.** Un compte administrateur permet
 de créer et modifier des questionnaires. L’enregistrement garde le brouillon
@@ -180,10 +180,9 @@ limites de cette vérification sont détaillées dans [Développement].
 
 ## Créer le premier compte administrateur
 
-Sur Ubuntu avec le paquet pilote, `./create-admin.sh` crée le compte avec un mot
-de passe saisi sans écho. L’administration est à `/admin`. Le
-[guide du pilote](docs/pilot.md#démarrage-du-paquet-local) décrit
-l’installation.
+Avec le `.deb`, `sudo rustsurvey-admin create` crée le premier compte avec un
+mot de passe saisi sans écho. Le paquet portable propose `./create-admin.sh`.
+L’administration est à `/admin`. Voir le [guide du pilote](docs/pilot.md).
 
 Pour un essai local, copier la configuration fournie depuis la racine :
 

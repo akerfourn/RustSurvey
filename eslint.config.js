@@ -7,6 +7,7 @@ export default [
   {
     ignores: [
       "target/**",
+      "dist/**",
       "**/node_modules/**",
       "web/dist/**",
       "coverage/**",

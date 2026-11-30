@@ -24,6 +24,49 @@ et des aperçus sont disponibles séparément. Les imports LSS exécutables doiv
 satisfaire leur profil explicite ; les LSR restent une préparation privée. La
 reprise exacte des études en cours est différée.
 
+## Installer le service sur Ubuntu Server 24.04
+
+Le `.deb` amd64 installe le serveur, le client web et un compte système dédié.
+Sur Ubuntu Server avec systemd, l’installation active et démarre
+`rustsurvey.service`. Le premier démarrage crée SQLite et applique les
+migrations.
+
+Le `.deb` est livré dans `dist/` à la racine du dépôt. Sur le serveur, lancer
+ces commandes depuis le dossier où le fichier a été copié.
+
+```sh
+sudo apt install ./rustsurvey_0.1.0-1_amd64.deb
+systemctl status rustsurvey
+sudo rustsurvey-admin create
+```
+
+La commande demande le mot de passe sans l’afficher, puis le confirme. Choisir
+au moins 12 caractères. `sudo rustsurvey-admin create [identifiant]` permet de
+personnaliser le nom, `admin` par défaut. Les exemples installés sont dans
+`/usr/share/doc/rustsurvey/examples/`.
+
+| Chemin                              | Usage                                            |
+| ----------------------------------- | ------------------------------------------------ |
+| `/etc/rustsurvey/.env`              | Configuration du service et de la commande admin |
+| `/var/lib/rustsurvey/rustsurvey.db` | Questionnaires, comptes et réponses SQLite       |
+| `/var/lib/rustsurvey/media/`        | Objets du stockage local                         |
+
+Le service écoute `127.0.0.1:3000`. Pour un accès distant, faire pointer le
+frontal HTTPS vers cette adresse. L’administration est à `/admin` et son cookie
+est configuré pour HTTPS.
+
+```sh
+sudoedit /etc/rustsurvey/.env
+sudo systemctl restart rustsurvey
+sudo journalctl -u rustsurvey -n 50 --no-pager
+```
+
+Installer le nouveau `.deb` avec `apt install` pour mettre à jour le service.
+APT conserve les modifications locales de la configuration. La purge retire la
+configuration du paquet. Une réinstallation retrouve les données dans
+`/var/lib/rustsurvey/`. Pour une sauvegarde SQLite, arrêter le service et copier
+le dossier de données entier avec la configuration.
+
 ## Démarrage du paquet local
 
 Utiliser un paquet construit pour le même système et la même architecture. Sous
@@ -141,6 +184,26 @@ importées qualifiées, invitations, réponses, reprises après arrêt complet,
 LSS/VV et préparation LSR. `manifest.json` contient les empreintes des fichiers,
 la plateforme, la révision Git et l'état des modifications locales. Il ne
 constitue pas une signature de distribution.
+
+Sur Ubuntu 24.04 amd64, avec `debhelper` et `dpkg-dev`, assembler le `.deb` à
+partir du dossier pilote affiché par la commande précédente.
+
+```sh
+npm run package:deb -- /chemin/vers/le/dossier-pilote
+```
+
+La commande vérifie les empreintes du binaire, du client et des exemples puis
+écrit `dist/rustsurvey_<version>_amd64.deb`. La version du paquet provient de
+`packaging/debian/changelog`. Une nouvelle construction de la même version
+remplace le fichier une fois le paquet assemblé.
+
+Dans une VM Ubuntu 24.04 vierge avec systemd, Python et curl, la recette vérifie
+le démarrage, la création du compte, la mise à jour et la suppression. Utiliser
+deux `.deb` successifs du pilote.
+
+```sh
+sudo bash scripts/test-deb.sh /chemin/paquet.deb /chemin/mise-a-jour.deb
+```
 
 La recette HTTP est automatisée. Un essai Chromium avec un proxy local a vérifié
 l'ouverture directe, les anciens liens et la protection avant de quitter une
